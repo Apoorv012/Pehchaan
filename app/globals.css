@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* ---------- Pehchaan app chrome (interview, dashboard) ---------- */
+:root {
+  --app-bg: #fbf7f1;
+  --app-ink: #1f1a17;
+  --app-muted: #6f655d;
+  --app-brand: #c2410c; /* saffron */
+  --app-brand-ink: #ffffff;
+  --app-line: #e8dfd4;
+  --app-card: #ffffff;
+}
+
+@theme inline {
+  --color-app-bg: var(--app-bg);
+  --color-app-ink: var(--app-ink);
+  --color-app-muted: var(--app-muted);
+  --color-brand: var(--app-brand);
+  --color-line: var(--app-line);
+  --color-card: var(--app-card);
+  --font-sans: var(--f-poppins), system-ui, sans-serif;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: var(--f-poppins), system-ui, sans-serif;
+}
+
+/* ---------- Generated sites: everything reads theme CSS variables set by themeStyle() ---------- */
+.site {
+  /* Sites respond to the box they're drawn in, not the window: the same site renders right
+     full-screen, scaled down in the 3-design compare, in the Change-this drawer and on a phone. */
+  container-type: inline-size;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.site-section {
+  padding-block: var(--section-y);
+}
+.site-h1,
+.site-h2,
+.site-h3 {
+  font-family: var(--font-heading);
+  color: inherit;
+  letter-spacing: -0.01em;
+}
+.site-h1 {
+  font-size: clamp(2.4rem, 5.5cqi, 4.25rem);
+  line-height: 1.05;
+}
+.site-h2 {
+  font-size: clamp(1.8rem, 3.6cqi, 2.75rem);
+  line-height: 1.12;
+}
+.site-h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.site-eyebrow {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.site-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: var(--btn-radius);
+  font-weight: 600;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.site-btn:hover {
+  transform: translateY(-1px);
+}
+.site-btn-primary {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+.site-btn-outline {
+  border: 2px solid var(--primary);
+  color: var(--primary);
+}
+.site-btn-secondary {
+  border: 1.5px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/* ---------- Feel: things that can be pressed look and react like it ---------- */
+/* Tailwind v4 resets buttons to the default arrow cursor; owners need the hand to know it's tappable. */
+button:not(:disabled),
+[role="button"],
+[role="tab"],
+label:has(> input[type="radio"]),
+label:has(> input[type="checkbox"]),
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+/* A small press-in on every app button (not inside generated sites, which style their own). */
+:where(button:not(:disabled)):active:not(.site *) {
+  transform: scale(0.97);
+}
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--app-brand);
+  outline-offset: 2px;
+}

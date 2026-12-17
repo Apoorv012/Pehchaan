@@ -1,0 +1,28 @@
+{
+  "_note": "Real sites captured once by `npm run inspiration:capture` and shown to owners as style inspiration in the Look step. Only abstract traits (palette, type mood, density) are extracted from them; no layout or content is copied. Edit freely: add {id, url, categories}, then re-run capture and analyse.",
+  "sources": [
+    { "id": "haldirams", "url": "https://www.haldirams.com", "categories": ["sweets_bakery", "restaurant", "kirana"] },
+    { "id": "magnolia", "url": "https://www.magnoliabakery.com", "categories": ["sweets_bakery"] },
+    { "id": "levain", "url": "https://levainbakery.com", "categories": ["sweets_bakery", "restaurant"] },
+    { "id": "tartine", "url": "https://tartinebakery.com", "categories": ["sweets_bakery", "restaurant"] },
+    { "id": "bluetokai", "url": "https://bluetokaicoffee.com", "categories": ["restaurant", "kirana"] },
+    { "id": "dishoom", "url": "https://www.dishoom.com", "categories": ["restaurant"] },
+    { "id": "bombaycanteen", "url": "https://www.thebombaycanteen.com", "categories": ["restaurant"] },
+    { "id": "indianaccent", "url": "https://indianaccent.com", "categories": ["restaurant"] },
+    { "id": "fabindia", "url": "https://www.fabindia.com", "categories": ["clothing"] },
+    { "id": "goodearth", "url": "https://www.goodearth.in", "categories": ["clothing"] },
+    { "id": "nicobar", "url": "https://www.nicobar.com", "categories": ["clothing"] },
+    { "id": "rawmango", "url": "https://www.rawmango.com", "categories": ["clothing"] },
+    { "id": "okhai", "url": "https://okhai.org", "categories": ["clothing"] },
+    { "id": "anokhi", "url": "https://www.anokhi.com", "categories": ["clothing"] },
+    { "id": "drybar", "url": "https://www.drybar.com", "categories": ["salon"] },
+    { "id": "lakme", "url": "https://www.lakmesalon.in", "categories": ["salon"] },
+    { "id": "aesop", "url": "https://www.aesop.com", "categories": ["salon", "clinic"] },
+    { "id": "onemedical", "url": "https://www.onemedical.com", "categories": ["clinic"] },
+    { "id": "urbancompany", "url": "https://www.urbancompany.com", "categories": ["services", "salon"] },
+    { "id": "unacademy", "url": "https://unacademy.com", "categories": ["coaching"] },
+    { "id": "khanacademy", "url": "https://www.khanacademy.org", "categories": ["coaching"] },
+    { "id": "mailchimp", "url": "https://mailchimp.com", "categories": ["services", "other"] },
+    { "id": "stripe-press", "url": "https://press.stripe.com", "categories": ["other", "coaching"] }
+  ]
+}
