@@ -1,0 +1,18 @@
+# Pehchaan backend. Goes in /opt/edge/conf/sites/ on the server, next to voicemitra.caddy.
+# HTTPS, the redirect from HTTP and the X-Forwarded-* headers are Caddy defaults.
+pehchaan-api.apoorvm.com {
+	encode zstd gzip
+
+	# The largest real request is 5 menu photos (≤4 MB each).
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy pehchaan-api:4000 {
+		# Making the 3 website versions can take a couple of minutes.
+		transport http {
+			read_timeout 5m
+			write_timeout 5m
+		}
+	}
+}

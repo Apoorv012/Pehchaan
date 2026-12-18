@@ -1,0 +1,124 @@
+# Backend CI/CD (deploy/README.md explains the setup).
+#   pull request -> typecheck + test
+#   push to main -> typecheck + test -> build the image (ghcr.io) -> deploy to the Oracle VM
+# The deploy job is skipped unless the repository variable DEPLOY_ENABLED is "true". Run it by hand from the
+# Actions tab ("Run workflow") to redeploy without a commit. The Vercel app deploys itself, separately.
+
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/**
+      - lib/**
+      - seed/**
+      - inspiration/library.json
+      - tests/**
+      - package.json
+      - package-lock.json
+      - tsconfig.json
+      - .dockerignore
+      - deploy/**
+      - .github/workflows/backend.yml
+  pull_request:
+    paths:
+      - server/**
+      - lib/**
+      - seed/**
+      - inspiration/library.json
+      - tests/**
+      - package.json
+      - package-lock.json
+      - tsconfig.json
+      - .dockerignore
+      - deploy/**
+      - .github/workflows/backend.yml
+  workflow_dispatch:
+
+# One run at a time per branch, and never cancel a deploy half-way.
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/apoorv012/pehchaan-backend
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # ARM runner, because the VM (Oracle Ampere) is ARM, so the build is native rather than emulated.
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/backend.Dockerfile
+          push: true
+          platforms: linux/arm64
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: SSH key and host key
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          for name in SSH_KEY KNOWN_HOSTS HOST; do
+            [ -n "${!name}" ] || { echo "::error::the deploy secret for $name is not set (see deploy/README.md)"; exit 1; }
+          done
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy compose file and deploy script
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER || 'ubuntu' }}@${{ secrets.DEPLOY_HOST }}
+        run: scp -i ~/.ssh/id_deploy deploy/docker-compose.yml deploy/remote-deploy.sh "$TARGET:/opt/pehchaan/"
+      - name: Deploy ${{ github.sha }}
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER || 'ubuntu' }}@${{ secrets.DEPLOY_HOST }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # The registry token goes over stdin, so it never shows in the server's process list or shell history.
+        run: |
+          printf '%s\n' "$TOKEN" | ssh -i ~/.ssh/id_deploy "$TARGET" \
+            "bash /opt/pehchaan/remote-deploy.sh ${{ github.sha }} ${{ github.actor }}"

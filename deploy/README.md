@@ -1,68 +1,119 @@
-# Deploying Pehchaan: Vercel app + backend on the VM
+# Deploying Pehchaan: Vercel app + backend on the Oracle VM
 
 ```
 Browser ──► Vercel (Next.js: pages, server actions, /api/*)
                 │  HTTPS, Authorization: Bearer BACKEND_TOKEN, x-account-id
                 ▼
-            VM (static IP) ── Caddy :443 ──► backend container :4000 (server/)
-                                                 │
-                                                 ├──► MongoDB Atlas (allowlist: the VM's IP only)
-                                                 ├──► Gemini
-                                                 └──► Sarvam
+            Oracle VM ── shared Caddy (/opt/edge) :443 ──► pehchaan-api:4000 (server/, /opt/pehchaan)
+                                                              │
+                                                              ├──► MongoDB Atlas (allowlist: the VM's IP)
+                                                              ├──► Gemini
+                                                              └──► Sarvam
 ```
 
 - **Vercel** renders pages and runs the server actions, which are now thin: check the login cookie, call the backend, redirect. It holds no database URI or AI keys.
 - **Backend** (`server/`) does all the work: MongoDB, Gemini, Sarvam, ownership checks. Only the Vercel app calls it, with a shared `BACKEND_TOKEN`. The browser never talks to it.
-- **Caddy** terminates HTTPS and forwards requests to the container. The container port isn't published on the host.
+- **Caddy** is the VM's one front door, shared with VoiceMitra (it lives in `/opt/edge` and no project's CI touches it). It finds the backend as `pehchaan-api:4000` on the `edge` Docker network.
+- **CI/CD** ([`.github/workflows/backend.yml`](../.github/workflows/backend.yml)): every push to `main` that touches the backend runs typecheck + tests, builds an ARM image on `ghcr.io/apoorv012/pehchaan-backend`, then SSHes into the VM and runs [`remote-deploy.sh`](remote-deploy.sh), which pulls it, restarts, waits for `/health` to say `"db":true` and rolls back if it doesn't.
 
-## 1. On the VM (once)
+The VM was set up for VoiceMitra already (Docker, the `edge` network, ports 80/443, Caddy). Steps 1–5 are once only.
 
-1. Install Docker with the Compose plugin (`docker compose version` should work).
-2. Open ports **80 and 443**:
-   - Oracle Cloud console: VCN → Security List → add ingress rules for TCP 80 and 443 (and UDP 443 for HTTP/3) from `0.0.0.0/0`.
-   - On the VM itself, Oracle's Ubuntu images block these ports with iptables:
-     ```bash
-     sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-     sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-     sudo netfilter-persistent save
-     ```
-3. Choose the backend's address (`BACKEND_SITE`). It needs a host name to get HTTPS:
-   - your own subdomain with an A record pointing at the VM (`api.example.com`), or
-   - no domain: the IP with dashes plus `.sslip.io` (`203-0-113-7.sslip.io` resolves to `203.0.113.7`).
+## 1. DNS (Cloudflare)
 
-   `http://<ip>` also works but sends the token unencrypted, so use it only for a quick test.
+Add an **A** record: name `pehchaan-api`, the VM's IP, proxy **off** (grey cloud), so Caddy can get the certificate itself. Wait until this prints the VM's IP:
+
+```bash
+nslookup pehchaan-api.apoorvm.com 1.1.1.1
+```
 
 ## 2. MongoDB Atlas
 
-Atlas → Network Access: add the **VM's IP** (`203.0.113.7/32`). Once the backend works, delete `0.0.0.0/0`.
+Atlas → Network Access: add the **VM's IP** (`<ip>/32`). Once the backend works, delete `0.0.0.0/0` if it's there.
 
-## 3. Start the backend
+## 3. The server folder and its secrets
+
+*Server:*
 
 ```bash
-git clone <this repo> pehchaan && cd pehchaan/deploy
-cp .env.example .env        # fill in BACKEND_SITE, BACKEND_TOKEN, MONGODB_URI, GEMINI_API_KEY, SARVAM_API_KEY
-docker compose up -d --build
-docker compose logs -f backend   # "[backend] database ready"
-curl https://<BACKEND_SITE>/health   # {"ok":true,"db":true}
+sudo install -d -o ubuntu -g ubuntu -m 0750 /opt/pehchaan
 ```
 
-The image builds on the VM itself, so an ARM (Ampere) VM works without cross-building.
+*PC:* copy `deploy/.env.example` to a file **outside the repo**, fill it in, send it, then delete the local copy:
 
-To update after a `git pull`, run `docker compose up -d --build`.
+```bash
+scp -i "$KEY" pehchaan.env "$SERVER:/opt/pehchaan/.env"
+ssh -i "$KEY" "$SERVER" "chmod 600 /opt/pehchaan/.env"
+```
 
-## 4. Vercel
+## 4. GitHub: deploy key and secrets
+
+The VoiceMitra deploy key can be reused, or make one just for this repo (*PC, PowerShell*):
+
+```powershell
+$DKEY = "$HOME\.ssh\pehchaan-deploy"; ssh-keygen -t ed25519 -f $DKEY -N "" -C "pehchaan github-actions deploy"
+```
+```powershell
+$pub = Get-Content "$DKEY.pub"; ssh -i $KEY $SERVER "echo '$pub' >> ~/.ssh/authorized_keys"
+```
+
+Then, in this repo:
+
+```powershell
+Get-Content -Raw $DKEY | gh secret set DEPLOY_SSH_KEY
+```
+```powershell
+gh secret set DEPLOY_HOST --body "<vm ip>"
+```
+```powershell
+$hostKey = ssh -i $KEY $SERVER "cat /etc/ssh/ssh_host_ed25519_key.pub"; gh secret set DEPLOY_KNOWN_HOSTS --body "<vm ip> $hostKey"
+```
+```powershell
+gh variable set DEPLOY_ENABLED --body "true"
+```
+
+Push to `main` (or **Actions → Backend → Run workflow**). When it's green, on the server:
+
+```bash
+curl -s http://127.0.0.1:4000/health      # {"ok":true,"db":true}
+```
+
+The build job uses GitHub's `ubuntu-24.04-arm` runner. If that runner isn't available to this private repo, change it to `ubuntu-24.04`, and add `- uses: docker/setup-qemu-action@v3` before the buildx step (slower, emulated).
+
+## 5. Caddy
+
+Only once step 1 shows the right IP (failed certificate attempts are rate-limited). *PC:*
+
+```bash
+scp -i "$KEY" deploy/edge/pehchaan.caddy "$SERVER:/opt/edge/conf/sites/"
+```
+
+*Server* (VoiceMitra stays up):
+
+```bash
+cd /opt/edge && docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+From anywhere: `curl https://pehchaan-api.apoorvm.com/health`.
+
+## 6. Vercel
 
 Project → Settings → Environment Variables:
 
 | Name | Value |
 | --- | --- |
-| `BACKEND_URL` | `https://<BACKEND_SITE>` |
-| `BACKEND_TOKEN` | the same value as in `deploy/.env` |
+| `BACKEND_URL` | `https://pehchaan-api.apoorvm.com` |
+| `BACKEND_TOKEN` | the same value as in `/opt/pehchaan/.env` |
 | `SESSION_SECRET` | 32+ random characters (signs login cookies; Vercel only) |
 | `NEXT_PUBLIC_BASE_URL` | your Vercel URL |
 | `MONGOMS_DISABLE_POSTINSTALL` | `1` (skips a MongoDB binary download during the build; Vercel no longer needs it) |
 
 Remove `MONGODB_URI`, `GEMINI_API_KEY` and `SARVAM_API_KEY` from Vercel, then redeploy.
+
+## Day to day
+
+- **Logs:** `cd /opt/pehchaan && docker compose logs -f api`
+- **Change a secret:** edit `/opt/pehchaan/.env`, then `docker compose up -d` there.
+- **Roll back by hand:** the VM keeps the current image and the one before: `docker image ls ghcr.io/apoorv012/pehchaan-backend`, then `IMAGE_TAG=<sha> docker compose up -d`.
 
 ## Local development
 
