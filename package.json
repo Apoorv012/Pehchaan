@@ -13,7 +13,7 @@
     "seed": "tsx scripts/seed.ts",
     "claim": "tsx scripts/claim-sites.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "voice": "tsx --conditions=react-server scripts/generate-voice.ts",
     "inspiration:capture": "tsx scripts/capture-inspiration.ts",
     "inspiration:analyze": "tsx --conditions=react-server scripts/analyze-inspiration.ts"
