@@ -8,6 +8,7 @@ import { advance, stepPath } from "@/lib/onboarding/steps";
 import { assemble, PicksSchema, type Picks } from "@/lib/site/assemble";
 import { generateVersions } from "@/lib/site/generate";
 import { tokeniseDoc } from "@/lib/site/tokens";
+import { moveDescriptionsToNotes } from "@/lib/site/notes";
 import type { StyleBrief } from "@/lib/style/brief";
 
 const LOCK_MS = 120_000;
@@ -65,7 +66,9 @@ export async function finaliseChoice(id: string, picks: Picks): Promise<{ error:
   if (!biz) return { error: "Business not found" };
   const doc = assemble(biz.versions, parsed.data);
   if (!doc) return { error: "Nothing to save" };
-  const draft = tokeniseDoc(doc, biz.profile).doc;
-  await Business.updateOne({ _id: id }, { $set: { picks: parsed.data, draft, status: advance(biz.status, "choose") } });
+  // The chosen item descriptions become the items' notes, which the owner can see and edit in the menu.
+  const { doc: withoutDescriptions, offerings } = moveDescriptionsToNotes(doc, biz.profile);
+  const draft = tokeniseDoc(withoutDescriptions, biz.profile).doc;
+  await Business.updateOne({ _id: id }, { $set: { picks: parsed.data, draft, "profile.offerings": offerings, status: advance(biz.status, "choose") }, $unset: { review: "", reviewingAt: "" } });
   redirect(stepPath(id, "review"));
 }

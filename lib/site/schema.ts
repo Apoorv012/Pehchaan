@@ -58,7 +58,7 @@ export type Cta = z.infer<typeof CtaSchema>;
 export const LAYOUTS = ["A", "B", "C"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
-const base = { id: z.string(), layout: z.enum(LAYOUTS) };
+const base = { id: z.string(), layout: z.enum(LAYOUTS), hidden: z.boolean().optional() }; // hidden: switched off from the dashboard, kept for later
 
 export const HeroSchema = z.object({
   ...base,

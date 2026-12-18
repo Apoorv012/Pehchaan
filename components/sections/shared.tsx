@@ -31,30 +31,13 @@ export function CtaButton({ cta, profile, theme, variant = "primary" }: { cta: C
  * Stand-in for a real photo. Real photos come from the owner (upload / Google Maps import, a next step).
  * Patterned so it reads as intentional, not broken.
  */
-export function PhotoSlot({ label, src, className = "", tone = "primary" }: { label?: string; src?: string; className?: string; tone?: "primary" | "accent" }) {
-  if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={label ?? ""} className={`h-full w-full object-cover ${className}`} />;
-  }
-  const c = tone === "primary" ? "var(--primary)" : "var(--accent)";
-  return (
-    <div
-      className={`relative flex h-full w-full items-end overflow-hidden ${className}`}
-      style={{
-        background: `radial-gradient(circle at 20% 20%, color-mix(in srgb, ${c} 35%, transparent) 0 18%, transparent 19%),
-          radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--accent) 30%, transparent) 0 22%, transparent 23%),
-          repeating-linear-gradient(45deg, color-mix(in srgb, ${c} 10%, var(--surface)) 0 12px, var(--surface) 12px 24px)`,
-      }}
-      aria-label={label ? `Photo placeholder: ${label}` : "Photo placeholder"}
-      role="img"
-    >
-      {label && (
-        <span className="m-3 rounded-full bg-[var(--bg)]/80 px-3 py-1 text-xs font-medium text-[var(--muted)] backdrop-blur">
-          {label}
-        </span>
-      )}
-    </div>
-  );
+export { PhotoSlot, type PhotoTarget } from "./PhotoSlot";
+
+/** A shop photo by slot (0 main, 1 story, 2+ gallery); empty slots fall back to item photos, so the site shows something real. */
+export function shopPhoto(p: BusinessProfile, slot: number): string | undefined {
+  if (p.photos[slot]) return p.photos[slot];
+  const items = p.offerings.filter((o) => o.photo).map((o) => o.photo!);
+  return items.length ? items[slot % items.length] : undefined;
 }
 
 const PATHS: Record<string, string> = {

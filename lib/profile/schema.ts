@@ -14,6 +14,8 @@ export const OfferingSchema = z.object({
   name: z.string(),
   price: z.string().optional(), // kept as text: "₹450/kg", "from ₹200", "on request"
   note: z.string().optional(),
+  aiNote: z.boolean().optional(), // the note was written by the AI (owner can edit or clear it)
+  photo: z.string().optional(), // /api/photo/<id>
   featured: z.boolean().optional(),
 });
 export type Offering = z.infer<typeof OfferingSchema>;

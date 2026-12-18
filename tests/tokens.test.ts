@@ -165,11 +165,26 @@ describe("profile edits flow into the copy", () => {
   });
 
   it("renaming a product renames it in the copy too", () => {
-    const out = html({ ...p, offerings: p.offerings.map((o) => (o.id === "o2" ? { ...o, name: "Malai Ghevar" } : o)) });
+    const out = html({ ...p, offerings: p.offerings.map((o) => (o.id === "o2" ? { ...o, name: "Malai Ghevar", note: undefined } : o)) });
     expect(out).toContain("Crisp honeycomb Malai Ghevar");
   });
 
   it("no raw placeholder ever reaches the page", () => {
     expect(html(p)).not.toContain("{{");
+  });
+});
+
+describe("repairYearsToken ({{yearsRunning}} misused for other counts)", () => {
+  const owner = { ...p, story: "first i worked under my mentor, now i have 3 shops" };
+  it("puts back the owner's own count for that noun", () => {
+    expect(resolveText("Serving {{city}} across our {{yearsRunning}} shops.", owner, NOW)).toContain("across our 3 shops");
+    expect(tokeniseText("Now I have {{yearsRunning}} shops", owner, "", NOW).text).toBe("Now I have 3 shops");
+  });
+  it("drops the number when the owner never gave one", () => {
+    expect(resolveText("across our {{yearsRunning}} branches", owner, NOW)).toBe("across our branches");
+  });
+  it("leaves the real use alone", () => {
+    expect(resolveText("{{yearsRunning}} years of trust", owner, NOW)).toBe("39 years of trust");
+    expect(resolveText("{{yearsRunning}}+ saal se", owner, NOW)).toBe("39+ saal se");
   });
 });

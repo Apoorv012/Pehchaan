@@ -1,29 +1,41 @@
-import Link from "next/link";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { Checklist } from "@/components/onboarding/review/Checklist";
+import { PublishBar } from "@/components/onboarding/review/PublishBar";
+import { ReviewRunner } from "@/components/onboarding/review/ReviewRunner";
 import { StepShell } from "@/components/onboarding/StepShell";
 import { SiteRenderer } from "@/components/SiteRenderer";
 import { loadStep } from "@/lib/data/onboarding";
 import { strings } from "@/lib/i18n";
 import { stepPath } from "@/lib/onboarding/steps";
 
-/** For now: the merged draft, full size. The AI consolidation + checks (plan step 8) build on this page. */
+/** Final check: code checks + AI consolidation run once per draft, then the owner sees what was checked and publishes. */
 async function Review({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const biz = await loadStep(id, "review");
+  if (!biz.draft) redirect(stepPath(id, "choose"));
   const lang = biz.profile.language;
   const t = strings(lang).review;
+
+  if (!biz.review) {
+    return (
+      <StepShell lang={lang} step="review" title={t.title} wide>
+        <ReviewRunner id={id} lang={lang} />
+      </StepShell>
+    );
+  }
+
   return (
     <StepShell lang={lang} step="review" title={t.title} subtitle={t.subtitle} wide>
-      <Link href={stepPath(id, "choose")} className="mb-4 inline-block rounded-full border-2 border-line px-4 py-2 font-medium" data-agent="review.back">
-        ← {t.back}
-      </Link>
-      {biz.draft ? (
+      <div className="space-y-6">
+        <Checklist items={biz.review.items} lang={lang} />
         <div className="overflow-hidden rounded-3xl border-2 border-line">
           <SiteRenderer doc={biz.draft} profile={biz.profile} />
         </div>
-      ) : null}
+        <PublishBar id={id} lang={lang} backHref={stepPath(id, "choose")} />
+      </div>
     </StepShell>
   );
 }

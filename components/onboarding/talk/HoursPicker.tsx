@@ -11,7 +11,22 @@ const DAY_SHORT: Record<Lang, Record<Day, string>> = {
 };
 
 /** Opening hours without typing: two presets for the common cases, then per-day tweaks. */
-export function HoursPicker({ lang, initial, onSave, disabled }: { lang: Lang; initial?: Hours; onSave: (h: Hours) => void; disabled?: boolean }) {
+export function HoursPicker({
+  lang,
+  initial,
+  onSave,
+  disabled,
+  agent = "talk.hours",
+  saveLabel,
+}: {
+  lang: Lang;
+  initial?: Hours;
+  onSave: (h: Hours) => void;
+  disabled?: boolean;
+  /** data-agent prefix, so the co-pilot can drive each day's controls. */
+  agent?: string;
+  saveLabel?: string;
+}) {
   const t = strings(lang).talk.hours;
   const [hours, setHours] = useState<Hours>(initial ?? defaultHours());
 
@@ -21,7 +36,7 @@ export function HoursPicker({ lang, initial, onSave, disabled }: { lang: Lang; i
   const update = (d: Day, patch: Partial<Hours[Day]>) => setHours((h) => ({ ...h, [d]: { ...h[d], ...patch } }));
 
   return (
-    <div className="space-y-4" data-agent="talk.hours">
+    <div className="space-y-4" data-agent={agent}>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setAll(first.open ?? "10:00", first.close ?? "20:00", false)} className="rounded-full border-2 border-line bg-card px-4 py-2 font-medium hover:border-brand">
           {t.sameEveryDay}
@@ -41,24 +56,55 @@ export function HoursPicker({ lang, initial, onSave, disabled }: { lang: Lang; i
                 onClick={() => update(d, h.closed ? { closed: false, open: h.open ?? first.open, close: h.close ?? first.close } : { closed: true })}
                 className={`rounded-full px-3 py-1 text-sm font-semibold ${h.closed ? "bg-line text-app-muted" : "bg-brand/10 text-brand"}`}
                 aria-pressed={!h.closed}
+                data-agent={`${agent}.${d}.toggle`}
               >
                 {h.closed ? t.closed : t.open}
               </button>
               {!h.closed && (
                 <span className="flex items-center gap-2 text-sm text-app-muted">
                   {t.from}
-                  <input type="time" value={h.open ?? ""} onChange={(e) => update(d, { open: e.target.value })} className="rounded-lg border border-line px-2 py-1 text-base text-app-ink" />
+                  <TimeSelect lang={lang} value={h.open ?? ""} onChange={(v) => update(d, { open: v })} label={`${DAY_SHORT[lang][d]} ${t.from}`} agent={`${agent}.${d}.open`} />
                   {t.to}
-                  <input type="time" value={h.close ?? ""} onChange={(e) => update(d, { close: e.target.value })} className="rounded-lg border border-line px-2 py-1 text-base text-app-ink" />
+                  <TimeSelect lang={lang} value={h.close ?? ""} onChange={(v) => update(d, { close: v })} label={`${DAY_SHORT[lang][d]} ${t.to}`} agent={`${agent}.${d}.close`} />
                 </span>
               )}
             </li>
           );
         })}
       </ul>
-      <button type="button" disabled={disabled} onClick={() => onSave(hours)} className="w-full rounded-full bg-brand px-6 py-3.5 text-lg font-semibold text-white disabled:opacity-60" data-agent="talk.hours.save">
-        {t.save}
+      <button type="button" disabled={disabled} onClick={() => onSave(hours)} className="w-full rounded-full bg-brand px-6 py-3.5 text-lg font-semibold text-white disabled:opacity-60" data-agent={`${agent}.save`}>
+        {saveLabel ?? t.save}
       </button>
     </div>
+  );
+}
+
+/** "12:00" → "12 noon" / "दोपहर 12". Words instead of a clock widget, so noon and midnight can't be mixed up. */
+export function timeLabel(hhmm: string, lang: Lang): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  const mm = m ? `:${String(m).padStart(2, "0")}` : "";
+  const h12 = h % 12 || 12;
+  if (lang === "hi") {
+    const part = h < 4 ? "रात" : h < 12 ? "सुबह" : h < 16 ? "दोपहर" : h < 20 ? "शाम" : "रात";
+    return `${part} ${h12}${mm}`;
+  }
+  if (h === 12 && !m) return "12 noon";
+  if (h === 0 && !m) return "12 midnight";
+  return `${h12}${mm} ${h < 12 ? "am" : "pm"}`;
+}
+
+/** Every half hour, starting at 5 am so the usual opening times are near the top. */
+const SLOTS = Array.from({ length: 48 }, (_, i) => (i + 10) % 48).map((i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+
+function TimeSelect({ lang, value, onChange, label, agent }: { lang: Lang; value: string; onChange: (v: string) => void; label: string; agent?: string }) {
+  const options = value && !SLOTS.includes(value) ? [value, ...SLOTS] : SLOTS;
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} data-agent={agent} className="rounded-lg border border-line bg-card px-2 py-1.5 text-base text-app-ink">
+      {options.map((v) => (
+        <option key={v} value={v}>
+          {timeLabel(v, lang)}
+        </option>
+      ))}
+    </select>
   );
 }

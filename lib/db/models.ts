@@ -3,6 +3,7 @@ import type { BusinessProfile } from "@/lib/profile/schema";
 import type { Turn } from "@/lib/interview/machine";
 import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding/steps";
 import type { Picks } from "@/lib/site/assemble";
+import type { ReviewReport } from "@/lib/site/checks";
 import type { SiteDoc } from "@/lib/site/schema";
 
 /**
@@ -35,6 +36,8 @@ const businessSchema = new Schema(
     generatingAt: Date, // lock while the 3 versions are being generated
     picks: { type: Mixed, default: {} }, // see Picks
     draft: { type: Mixed }, // assembled + consolidated, awaiting "Looks good"
+    review: { type: Mixed }, // ReviewReport for the current draft; unset whenever the draft changes
+    reviewingAt: Date, // lock while the final check runs
     site: { type: Mixed }, // the published SiteDoc
     alternatives: { type: [Mixed], default: [] }, // unpicked sections, kept for future A/B
     publishedAt: Date,
@@ -55,6 +58,8 @@ export interface BusinessDoc {
   versionMeta: VersionMeta[];
   generatingAt?: Date;
   draft?: SiteDoc;
+  review?: ReviewReport;
+  reviewingAt?: Date;
   site?: SiteDoc;
   alternatives: unknown[];
   publishedAt?: Date;
@@ -143,6 +148,25 @@ export interface SaleDoc { _id: Id; businessId: Id; date: Date; item: string; qt
 export interface AgentCardDoc { _id: Id; businessId: Id; title: string; why?: string; action: { name: string; params: Record<string, unknown> }; status: "open" | "done" | "dismissed"; createdAt: Date }
 export interface CopilotLogDoc { _id: Id; businessId?: Id; utterance: string; action?: string; params?: unknown; outcome: "planned" | "done" | "cancelled" | "unsupported" | "failed"; createdAt: Date }
 
+/** An owner's photo, already resized in their browser. Kept in Mongo so the app needs no file store. */
+const photoSchema = new Schema(
+  {
+    business: { type: Schema.Types.ObjectId, ref: "Business", required: true, index: true },
+    data: { type: Buffer, required: true },
+    mime: { type: String, required: true },
+    bytes: Number,
+  },
+  { timestamps: true },
+);
+export interface PhotoDoc {
+  _id: Types.ObjectId;
+  business: Types.ObjectId;
+  data: Buffer;
+  mime: string;
+  bytes?: number;
+  createdAt: Date;
+}
+
 function model<T>(name: string, schema: Schema): Model<T> {
   // In dev, hot reload re-runs this file with an edited schema; a cached model would keep the old one
   // and strict mode would silently drop the new fields on write.
@@ -157,3 +181,4 @@ export const Invoice = model<InvoiceDoc>("Invoice", invoiceSchema);
 export const Sale = model<SaleDoc>("Sale", saleSchema);
 export const AgentCard = model<AgentCardDoc>("AgentCard", agentCardSchema);
 export const CopilotLog = model<CopilotLogDoc>("CopilotLog", copilotLogSchema);
+export const Photo = model<PhotoDoc>("Photo", photoSchema);

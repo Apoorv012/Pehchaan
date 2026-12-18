@@ -53,7 +53,9 @@ export function audioExt(type: string): string {
  */
 export async function transcribe(audio: Blob): Promise<{ text: string; language?: string }> {
   const form = new FormData();
-  form.set("file", audio, `answer.${audioExt(audio.type)}`);
+  // Sarvam checks the MIME type and refuses parameters: "audio/webm;codecs=opus" → 400, "audio/webm" is fine.
+  const bare = new Blob([audio], { type: audio.type.split(";")[0].trim() || "audio/webm" });
+  form.set("file", bare, `answer.${audioExt(audio.type)}`);
   form.set("model", STT_MODEL);
   form.set("mode", "codemix");
   form.set("language_code", "unknown");

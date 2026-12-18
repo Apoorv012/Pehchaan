@@ -1,5 +1,5 @@
 import type { SectionOf } from "@/lib/site/schema";
-import { Icon, PhotoSlot, SectionShell, type SectionProps } from "./shared";
+import { Icon, PhotoSlot, SectionShell, shopPhoto, type SectionProps } from "./shared";
 
 type P = SectionProps<SectionOf<"about">>;
 
@@ -8,9 +8,9 @@ function AboutA({ section, profile }: P) {
   const c = section.content;
   return (
     <SectionShell id="about" tone="surface">
-      <div className="grid items-center gap-10 @3xl:grid-cols-2">
+      <div className="grid items-center gap-10 @2xl:grid-cols-2">
         <div className="aspect-[4/3] overflow-hidden rounded-[var(--radius)]">
-          <PhotoSlot src={profile.photos[1]} label={profile.name} tone="accent" />
+          <PhotoSlot src={shopPhoto(profile, 1)} label={profile.name} tone="accent" target={{ shop: 1 }} />
         </div>
         <div>
           <h2 className="site-h2">{c.heading}</h2>
@@ -59,7 +59,7 @@ function AboutC({ section }: P) {
   return (
     <SectionShell id="about" tone="primary">
       <div className="grid gap-10 @3xl:grid-cols-[1fr_1.2fr]">
-        <h2 className="site-h2 text-[clamp(2.25rem,5vw,3.75rem)]">{c.heading}</h2>
+        <h2 className="site-h2 text-[clamp(2.25rem,5cqi,3.75rem)]">{c.heading}</h2>
         <div>
           <p className="text-lg leading-relaxed opacity-90">{c.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">

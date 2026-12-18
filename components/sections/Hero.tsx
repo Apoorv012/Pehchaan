@@ -1,5 +1,8 @@
 import type { SectionOf } from "@/lib/site/schema";
-import { CtaButton, PhotoSlot, type SectionProps } from "./shared";
+import { CtaButton, PhotoSlot, shopPhoto, type SectionProps } from "./shared";
+
+/** Hero B shows three photos: the main one, then the first two gallery photos (1 is the story photo). */
+const HERO_B_SLOTS = [0, 2, 3];
 
 type P = SectionProps<SectionOf<"hero">>;
 
@@ -22,7 +25,7 @@ function HeroA({ section, profile, theme }: P) {
         <div className="relative mx-auto aspect-[4/5] w-full max-w-sm">
           <div className="absolute -inset-3 rounded-t-full border-2 border-[var(--accent)]" />
           <div className="relative h-full overflow-hidden rounded-t-full">
-            <PhotoSlot src={profile.photos[0]} label={hero?.name} />
+            <PhotoSlot src={shopPhoto(profile, 0)} label={hero?.name} target={{ shop: 0 }} />
           </div>
         </div>
       </div>
@@ -48,7 +51,7 @@ function HeroB({ section, profile, theme }: P) {
         <div className="mt-12 grid h-64 grid-cols-3 gap-3 @2xl:h-80">
           {[0, 1, 2].map((i) => (
             <div key={i} className={`overflow-hidden rounded-[var(--radius)] ${i === 1 ? "translate-y-6" : ""}`}>
-              <PhotoSlot src={profile.photos[i]} label={profile.offerings[i]?.name} tone={i === 1 ? "accent" : "primary"} />
+              <PhotoSlot src={shopPhoto(profile, HERO_B_SLOTS[i])} label={profile.offerings[i]?.name} tone={i === 1 ? "accent" : "primary"} target={{ shop: HERO_B_SLOTS[i] }} />
             </div>
           ))}
         </div>
@@ -73,7 +76,7 @@ function HeroC({ section, profile, theme }: P) {
         {c.eyebrow && (
           <p className="inline-block rounded-full border border-[var(--accent)] px-4 py-1 text-sm text-[var(--muted)]">{c.eyebrow}</p>
         )}
-        <h1 className="site-h1 mt-6 text-[clamp(2.75rem,7vw,5.5rem)]" style={{ fontFamily: "var(--font-accent)" }}>
+        <h1 className="site-h1 mt-6 text-[clamp(2.75rem,7cqi,5.5rem)]" style={{ fontFamily: "var(--font-accent)" }}>
           {c.headline}
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[var(--muted)]">{c.subheadline}</p>

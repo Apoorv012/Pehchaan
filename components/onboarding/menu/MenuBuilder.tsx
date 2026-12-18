@@ -3,7 +3,10 @@
 import { useRef, useState, useTransition } from "react";
 import { saveMenu } from "@/app/start/menu-actions";
 import { resizeImage } from "@/lib/client/resizeImage";
+import { imagesFrom, usePastedImages } from "@/lib/client/usePastedImages";
 import { strings, type Lang } from "@/lib/i18n";
+import { ItemRow } from "@/components/menu/ItemRow";
+import { moved } from "@/lib/list";
 import { mergeItems, type MenuItem } from "@/lib/menu/items";
 import { useVoice } from "@/lib/voice/useVoice";
 
@@ -20,6 +23,15 @@ export function MenuBuilder({ id, lang, category, initial, serverVoice }: { id: 
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [saving, startSave] = useTransition();
   const listRef = useRef<HTMLDivElement>(null);
+
+  const readPhotos = (files: File[]) => {
+    setOpen("photo");
+    void extract("photo", async (f) => {
+      for (const file of files.slice(0, 5)) f.append("images", await resizeImage(file), "menu.jpg");
+    });
+  };
+  // A copied screenshot of a menu or an IndiaMART page can be pasted straight in, from any panel.
+  usePastedImages(readPhotos, !busy);
 
   async function extract(kind: "photo" | "text" | "link", fill: (f: FormData) => Promise<void> | void) {
     const source: Source = kind === "text" ? "say" : kind;
@@ -83,9 +95,7 @@ export function MenuBuilder({ id, lang, category, initial, serverVoice }: { id: 
         ))}
       </div>
 
-      {open === "photo" && <PhotoPanel lang={lang} busy={busy === "photo"} onPhotos={(files) => extract("photo", async (f) => {
-        for (const file of files.slice(0, 5)) f.append("images", await resizeImage(file), "menu.jpg");
-      })} />}
+      {open === "photo" && <PhotoPanel lang={lang} busy={busy === "photo"} onPhotos={readPhotos} />}
       {open === "link" && <LinkPanel lang={lang} busy={busy === "link"} onLink={(url) => extract("link", (f) => f.set("url", url))} />}
       {open === "say" && <SayPanel lang={lang} busy={busy === "say"} serverVoice={serverVoice} onText={(text) => extract("text", (f) => f.set("text", text))} />}
 
@@ -100,26 +110,17 @@ export function MenuBuilder({ id, lang, category, initial, serverVoice }: { id: 
         <p className="mt-1 text-app-muted">{items.length ? t.listHint : t.empty}</p>
         <ul className="mt-4 space-y-3">
           {items.map((it, i) => (
-            <li key={i} className="rounded-2xl border-2 border-line bg-card p-3">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => update(i, { featured: !it.featured })}
-                  aria-pressed={!!it.featured}
-                  aria-label={t.bestseller}
-                  title={t.bestseller}
-                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-2xl ${it.featured ? "bg-amber-100 text-amber-500" : "text-line hover:text-amber-400"}`}
-                >
-                  ★
-                </button>
-                <input value={it.name} onChange={(e) => update(i, { name: e.target.value })} aria-label={t.name} placeholder={t.name} className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-lg font-medium outline-none focus:border-brand" />
-                <input value={it.price ?? ""} onChange={(e) => update(i, { price: e.target.value })} aria-label={t.price} placeholder={t.pricePlaceholder} className="w-28 rounded-xl border border-line px-3 py-2 text-lg outline-none focus:border-brand sm:w-36" />
-                <button type="button" onClick={() => remove(i)} aria-label={`${t.remove} ${it.name}`} className="grid h-12 w-10 shrink-0 place-items-center rounded-xl text-xl text-app-muted hover:bg-red-50 hover:text-red-700">
-                  ×
-                </button>
-              </div>
-              <input value={it.note ?? ""} onChange={(e) => update(i, { note: e.target.value })} aria-label={t.note} placeholder={t.note} className="mt-2 w-full rounded-xl border border-transparent px-3 py-1.5 text-app-muted outline-none hover:border-line focus:border-brand sm:ml-14 sm:w-[calc(100%-3.5rem)]" />
-            </li>
+            <ItemRow
+              key={i}
+              item={it}
+              lang={lang}
+              businessId={id}
+              onChange={(patch) => update(i, patch)}
+              onRemove={() => remove(i)}
+              onMove={(by) => setItems((cur) => moved(cur, i, by))}
+              first={i === 0}
+              last={i === items.length - 1}
+            />
           ))}
         </ul>
         <button type="button" onClick={() => setItems((cur) => [...cur, { name: "" }])} className="mt-3 rounded-full border-2 border-dashed border-line px-5 py-2.5 font-semibold text-app-muted hover:border-brand hover:text-brand" data-agent="menu.add">
@@ -148,8 +149,22 @@ function Busy({ text }: { text: string }) {
 function PhotoPanel({ lang, busy, onPhotos }: { lang: Lang; busy: boolean; onPhotos: (files: File[]) => void }) {
   const t = strings(lang).menu;
   const input = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
   return (
-    <div className="rounded-2xl bg-card p-5">
+    <div
+      className={`rounded-2xl bg-card p-5 transition ${over ? "ring-4 ring-brand/40" : ""}`}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const files = imagesFrom(e.dataTransfer);
+        if (files.length && !busy) onPhotos(files);
+      }}
+    >
       {busy ? (
         <Busy text={t.readingPhoto} />
       ) : (
@@ -169,8 +184,9 @@ function PhotoPanel({ lang, busy, onPhotos }: { lang: Lang; busy: boolean; onPho
           />
           <button type="button" onClick={() => input.current?.click()} className="w-full rounded-2xl border-2 border-dashed border-brand/50 px-5 py-8 text-lg font-semibold text-brand hover:bg-brand/5" data-agent="menu.photo.pick">
             📷 {t.choosePhotos}
-            <span className="mt-1 block text-sm font-normal text-app-muted">{t.upTo}</span>
+            <span className="mt-1 block text-sm font-normal text-app-muted">{over ? t.dropHint : t.upTo}</span>
           </button>
+          <p className="mt-3 text-center text-sm text-app-muted">{t.pasteHint}</p>
         </>
       )}
     </div>

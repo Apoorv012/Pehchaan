@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PHOTO_URL } from "@/lib/photos";
 import type { Offering } from "@/lib/profile/schema";
 
 /**
@@ -11,6 +12,8 @@ export const MenuItemSchema = z.object({
   name: z.string().trim().min(1).max(80),
   price: z.string().trim().max(40).optional(),
   note: z.string().trim().max(160).optional(),
+  aiNote: z.boolean().optional(),
+  photo: z.string().regex(PHOTO_URL).optional(),
   featured: z.boolean().optional(),
 });
 export type MenuItem = z.infer<typeof MenuItemSchema>;
@@ -152,9 +155,11 @@ export function itemsToOfferings(items: MenuItem[], existing: Offering[]): Offer
     const o: Offering = { id: prev?.id ?? nextId(), name: it.name };
     if (it.price) o.price = it.price;
     if (it.note) o.note = it.note;
+    if (it.note && it.aiNote) o.aiNote = true;
+    if (it.photo) o.photo = it.photo;
     if (it.featured) o.featured = true;
     return o;
   });
 }
 
-export const offeringsToItems = (offerings: Offering[]): MenuItem[] => offerings.map(({ name, price, note, featured }) => ({ name, price, note, featured }));
+export const offeringsToItems = (offerings: Offering[]): MenuItem[] => offerings.map(({ name, price, note, aiNote, photo, featured }) => ({ name, price, note, aiNote, photo, featured }));

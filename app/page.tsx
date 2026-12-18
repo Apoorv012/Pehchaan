@@ -20,6 +20,9 @@ export default function Home() {
         <Link href="/s/meera-sweets" className="rounded-full border border-line px-7 py-4 text-lg font-semibold">
           See a finished site
         </Link>
+        <Link href="/dashboard/demo" className="rounded-full border border-line px-7 py-4 text-lg font-semibold">
+          Try the owner dashboard
+        </Link>
       </div>
       <div className="mt-6 flex gap-4 text-sm text-app-muted">
         <span>Preview the 3 demo versions:</span>

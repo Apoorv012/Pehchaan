@@ -47,9 +47,9 @@ function outputSchema(fonts: readonly [string, ...string[]]) {
 }
 type GenOutput = z.infer<ReturnType<typeof outputSchema>>;
 
-const LANG_NAME = { en: "English (simple Indian English; Hindi words like mithai or shaadi are fine)", hi: "Hindi in Devanagari script (common English words like WhatsApp, delivery are fine)" };
+export const LANG_NAME = { en: "English (simple Indian English; Hindi words like mithai or shaadi are fine)", hi: "Hindi in Devanagari script (common English words like WhatsApp, delivery are fine)" };
 
-function factsFor(p: BusinessProfile): string {
+export function factsFor(p: BusinessProfile): string {
   const lines = [
     `Name: ${p.name ?? "?"} → write {{name}}`,
     p.category || p.categoryKey ? `Kind of business: ${p.category ?? p.categoryKey}` : "",
@@ -98,7 +98,7 @@ RULES
 - Language: ${LANG_NAME[p.siteLanguage ?? p.language]}.
 - Write like a good local copywriter: warm, specific to this business, short sentences. No clichés like "Welcome to our website" or "one-stop shop".
 - Only use facts listed above. Never invent prices, years, awards, numbers of customers, phone numbers, family members or claims.
-- Facts go in as placeholders exactly as shown ({{name}}, {{city}}, {{since}}, {{yearsRunning}}, {{offering:o1}}, {{price:o1}}). Never write a price, year or phone number as digits.
+- Facts go in as placeholders exactly as shown ({{name}}, {{city}}, {{since}}, {{yearsRunning}}, {{offering:o1}}, {{price:o1}}). Never write a price, year or phone number as digits. {{yearsRunning}} means only how many years the business has run, always followed by "years"; any other count the owner gave (e.g. "3 shops") is written as the owner said it, never as a placeholder.
 - Buttons: the main button should usually be WhatsApp ("whatsapp"); others may call, show directions or scroll to the offerings.
 - Colours: #RRGGBB. Text must be clearly readable on bg and surface.`;
 }

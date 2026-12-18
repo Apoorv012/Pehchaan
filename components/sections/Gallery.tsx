@@ -1,11 +1,11 @@
 import type { SectionOf } from "@/lib/site/schema";
-import { PhotoSlot, SectionShell, type SectionProps } from "./shared";
+import { PhotoSlot, SectionShell, shopPhoto, type SectionProps } from "./shared";
 
 type P = SectionProps<SectionOf<"gallery">>;
 
-/** Owner photos if any, otherwise labelled placeholders named after their products. */
+/** Gallery photos are shop photos 2, 3, …; empty ones show item photos, then labelled placeholders. */
 function slots(p: P["profile"], n: number) {
-  return Array.from({ length: n }, (_, i) => ({ src: p.photos[i], label: p.offerings[i % Math.max(1, p.offerings.length)]?.name }));
+  return Array.from({ length: n }, (_, i) => ({ src: shopPhoto(p, 2 + i), label: p.offerings[i % Math.max(1, p.offerings.length)]?.name, target: { shop: 2 + i } }));
 }
 
 function GalleryA({ section, profile }: P) {

@@ -50,7 +50,7 @@ export function tokenValue(ref: Pick<TokenRef, "key" | "arg">, p: BusinessProfil
 /** Fill placeholders. Unknown or missing ones become empty strings (the review step catches them first). */
 export function resolveText(text: string, p: BusinessProfile, now?: Date): string {
   if (!text.includes("{{")) return text;
-  return text
+  return repairYearsToken(text, p)
     .replace(TOKEN_RE, (_, key: string, arg?: string) => tokenValue({ key, arg }, p, now) ?? "")
     .replace(/\s{2,}/g, " ")
     .trim();
@@ -93,7 +93,9 @@ const PHONE_RE = /\+?\d[\d\s-]{8,}\d/g;
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const digitsOf = (s: string) => s.replace(/\D/g, "");
 // Word boundaries that also work for Devanagari (\b doesn't).
-const bounded = (s: string) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(s)}(?![\\p{L}\\p{N}])`, "giu");
+const bounded = (s: string, flags = "giu") => new RegExp(`(?<![\\p{L}\\p{N}])${esc(s)}(?![\\p{L}\\p{N}])`, flags);
+// A one-word item name ("Oil", "Chai") is often also an everyday word: only match it written as on the menu.
+const itemName = (name: string) => bounded(name, /\s/.test(name.trim()) ? "giu" : "gu");
 
 /** Numbers the owner said themselves in free text (e.g. "delivery within 5 km") are allowed to appear literally. */
 function ownerNumbers(p: BusinessProfile): Set<string> {
@@ -109,7 +111,7 @@ function rules(p: BusinessProfile, now: Date): { find: RegExp; token: string }[]
   for (const o of p.offerings) if (o.price) out.push({ find: bounded(o.price), token: `{{price:${o.id}}}` });
   if (p.name) out.push({ find: bounded(p.name), token: "{{name}}" });
   if (p.ownerName && p.showOwnerName !== false) out.push({ find: bounded(p.ownerName), token: "{{ownerName}}" });
-  for (const o of [...p.offerings].sort((a, b) => b.name.length - a.name.length)) out.push({ find: bounded(o.name), token: `{{offering:${o.id}}}` });
+  for (const o of [...p.offerings].sort((a, b) => b.name.length - a.name.length)) out.push({ find: itemName(o.name), token: `{{offering:${o.id}}}` });
   if (p.city) out.push({ find: bounded(p.city), token: "{{city}}" });
   if (p.since) out.push({ find: bounded(String(p.since)), token: "{{since}}" });
   const years = yearsInBusiness(p, now);
@@ -123,8 +125,31 @@ function outsideTokens(text: string, fn: (s: string) => string): string {
   return parts.map((part) => (part.startsWith("{{") ? part : fn(part))).join("");
 }
 
+const YEAR_WORD = /^(?:years?|yrs?|saal|साल|वर्ष)$/iu;
+
+/** The owner's own count for a noun, from what they told us: "now i have 3 shops" → "3" for "shops". */
+function ownerCount(p: BusinessProfile, noun: string): string | undefined {
+  const stem = noun.toLowerCase().replace(/(?:es|s)$/u, "");
+  if (stem.length < 3) return undefined;
+  const free = [p.story, p.customers, p.differentiator, p.tagline, ...p.services].filter(Boolean).join(" ");
+  return new RegExp(`(\\d+)\\s+${esc(stem)}`, "iu").exec(free)?.[1];
+}
+
+/**
+ * Models sometimes park any number on {{yearsRunning}} ("across our {{yearsRunning}} shops" became "16 shops").
+ * It only means years in business, so when it isn't followed by a years word, put back the owner's own
+ * count for that noun, or drop the number.
+ */
+export function repairYearsToken(text: string, p: BusinessProfile): string {
+  return text.replace(/\{\{yearsRunning\}\}(\+?\s*)(\p{L}+)?/gu, (m, gap: string, word?: string) => {
+    if (!word || YEAR_WORD.test(word)) return m;
+    const n = ownerCount(p, word);
+    return n ? `${n}${gap || " "}${word}` : word;
+  });
+}
+
 export function tokeniseText(text: string, p: BusinessProfile, path = "", now: Date = new Date()): { text: string; flags: FactFlag[] } {
-  let out = text;
+  let out = repairYearsToken(text, p);
   for (const r of rules(p, now)) out = outsideTokens(out, (s) => s.replace(r.find, r.token));
 
   // Phone numbers: ours become {{phone}}, anyone else's is flagged.

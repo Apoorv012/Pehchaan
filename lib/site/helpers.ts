@@ -83,6 +83,13 @@ export function initials(name?: string): string {
 }
 
 /** Offerings in display order: featured first. */
+/** Items in the order the owner put them in (they can move items up and down). */
 export function orderedOfferings(p: BusinessProfile) {
-  return [...p.offerings].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+  return p.offerings;
+}
+
+/** One item to spotlight: the first bestseller, else the first item; then everything else in order. */
+export function spotlight(p: BusinessProfile) {
+  const first = p.offerings.find((o) => o.featured) ?? p.offerings[0];
+  return { first, rest: p.offerings.filter((o) => o !== first) };
 }

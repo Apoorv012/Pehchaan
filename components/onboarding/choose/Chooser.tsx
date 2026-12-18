@@ -1,7 +1,10 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { setItemPhoto, setShopPhoto } from "@/app/photo-actions";
 import { finaliseChoice, makeVersions, savePicks } from "@/app/start/choose-actions";
+import { PhotoEditContext, type PhotoTarget } from "@/components/sections/PhotoSlot";
 import { SectionView, SiteRenderer, SiteTheme } from "@/components/SiteRenderer";
 import type { VersionMeta } from "@/lib/db/models";
 import { strings, type Lang } from "@/lib/i18n";
@@ -38,6 +41,7 @@ export function Chooser({ id, lang, profile, versions, meta, initialPicks }: Pro
 
   return (
     <Customise
+      id={id}
       lang={lang}
       profile={profile}
       versions={versions}
@@ -145,6 +149,7 @@ function Compare({ id, lang, profile, versions, meta, onPick }: { id: string; la
 // ---------------------------------------------------------------- customise
 
 type CustomiseProps = {
+  id: string;
   lang: Lang;
   profile: BusinessProfile;
   versions: SiteDoc[];
@@ -156,11 +161,22 @@ type CustomiseProps = {
   saving: boolean;
 };
 
-function Customise({ lang, profile, versions, picks, onChange, onUndo, onCompare, onFinalise, saving }: CustomiseProps) {
+function Customise({ id, lang, profile, versions, picks, onChange, onUndo, onCompare, onFinalise, saving }: CustomiseProps) {
   const t = strings(lang).choose;
   const [drawer, setDrawer] = useState<SectionType | "theme" | null>(null);
   const doc = assemble(versions, picks)!;
   const theme = doc.theme;
+
+  const router = useRouter();
+  // Owners can add or change any photo right on the site; it saves at once.
+  const photoEdit = {
+    businessId: id,
+    lang,
+    onPhoto: async (target: PhotoTarget, url: string | null) => {
+      await ("shop" in target ? setShopPhoto(id, target.shop, url) : setItemPhoto(id, target.item, url));
+      router.refresh();
+    },
+  };
 
   const setSection = (type: SectionType, from: number, layout: SiteDoc["sections"][number]["layout"], hidden?: boolean) =>
     onChange({ ...picks, sections: { ...picks.sections, [type]: { from, layout, ...(hidden ? { hidden } : {}) } } });
@@ -180,6 +196,7 @@ function Customise({ lang, profile, versions, picks, onChange, onUndo, onCompare
       </div>
 
       <div className="overflow-hidden rounded-3xl border-2 border-line">
+        <PhotoEditContext.Provider value={photoEdit}>
         <SiteTheme theme={theme}>
           {availableTypes(versions).map((type) => {
             const pick = currentPick(versions, picks, type);
@@ -223,6 +240,7 @@ function Customise({ lang, profile, versions, picks, onChange, onUndo, onCompare
             );
           })}
         </SiteTheme>
+        </PhotoEditContext.Provider>
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-app-bg/95 px-5 py-4 backdrop-blur">

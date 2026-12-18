@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { saveBasics, type BasicsState } from "@/app/start/actions";
 import { strings, type Lang } from "@/lib/i18n";
 import { CATEGORY_KEYS, type BusinessProfile } from "@/lib/profile/schema";
+import { normaliseIndianMobile, phoneProblem } from "@/lib/profile/phone";
 import { Field, inputClass, Toggle } from "./Field";
 
 const CATEGORY_ICON: Record<(typeof CATEGORY_KEYS)[number], string> = {
@@ -40,16 +41,16 @@ export function BasicsForm({ id, lang, profile }: { id: string; lang: Lang; prof
 
         <fieldset>
           <legend className="text-base font-medium">{t.category}</legend>
-          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="mt-3 grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3">
             {CATEGORY_KEYS.map((k) => (
-              <label key={k} className="cursor-pointer">
+              <label key={k} className="flex cursor-pointer">
                 <input type="radio" name="categoryKey" value={k} checked={category === k} onChange={() => setCategory(k)} className="peer sr-only" />
                 <span
                   data-agent={`basics.category.${k}`}
-                  className="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-line bg-card px-3.5 py-3 text-base transition peer-checked:border-brand peer-checked:bg-brand/5 peer-focus-visible:border-brand"
+                  className="flex min-h-16 w-full items-center gap-2.5 rounded-2xl border-2 border-line bg-card px-3.5 py-3 text-base transition peer-checked:border-brand peer-checked:bg-brand/5 peer-focus-visible:border-brand"
                 >
                   <span aria-hidden className="text-xl">{CATEGORY_ICON[k]}</span>
-                  {cats[k]}
+                  <span className="leading-snug">{cats[k]}</span>
                 </span>
               </label>
             ))}
@@ -76,25 +77,10 @@ export function BasicsForm({ id, lang, profile }: { id: string; lang: Lang; prof
         <h2 className="text-sm font-semibold uppercase tracking-widest text-app-muted">{t.contactSection}</h2>
 
         <div className="space-y-3">
-          <Field label={t.phone} error={err.phone && t.errors.phone}>
-            <div className="flex">
-              <span className="grid place-items-center rounded-l-2xl border-2 border-r-0 border-line bg-app-bg px-4 text-lg text-app-muted">+91</span>
-              <input
-                name="phone"
-                data-agent="basics.phone"
-                inputMode="tel"
-                autoComplete="tel-national"
-                defaultValue={init("phone").replace(/^\+91\s?/, "")}
-                placeholder={t.phonePlaceholder}
-                className={`${inputClass(err.phone)} rounded-l-none`}
-              />
-            </div>
-          </Field>
+          <PhoneField name="phone" agent="basics.phone" label={t.phone} lang={lang} defaultValue={init("phone")} serverError={err.phone ? t.errors.phone : undefined} />
           <Toggle name="whatsappSame" label={t.whatsappSame} defaultChecked={waSame} onChange={setWaSame} />
           {!waSame && (
-            <Field label={t.whatsapp} hint={strings(lang).common.optional} error={err.whatsapp && t.errors.whatsapp}>
-              <input name="whatsapp" inputMode="tel" defaultValue={init("whatsapp").replace(/^\+91\s?/, "")} placeholder={t.phonePlaceholder} className={inputClass(err.whatsapp)} />
-            </Field>
+            <PhoneField name="whatsapp" label={t.whatsapp} hint={strings(lang).common.optional} lang={lang} defaultValue={init("whatsapp")} serverError={err.whatsapp ? t.errors.whatsapp : undefined} />
           )}
         </div>
 
@@ -123,5 +109,37 @@ export function BasicsForm({ id, lang, profile }: { id: string; lang: Lang; prof
         </button>
       </div>
     </form>
+  );
+}
+
+/** Mobile number with +91 shown, checked when the owner leaves the field (not only on submit). */
+function PhoneField({ name, agent, label, hint, lang, defaultValue, serverError }: { name: string; agent?: string; label: string; hint?: string; lang: Lang; defaultValue: string; serverError?: string }) {
+  const t = strings(lang).basics;
+  const [value, setValue] = useState(defaultValue.replace(/^\+91\s?/, ""));
+  const [touched, setTouched] = useState(false);
+  const problem = value.trim() ? phoneProblem(value) : null;
+  const clientMessage = problem ? (problem.kind === "start" ? t.errors.phoneStart : t.errors.phoneDigits(problem.digits)) : undefined;
+  // Before they leave the field, only the server's verdict from the last submit; after, our own (plus "required" if empty).
+  const message = touched ? (clientMessage ?? (value.trim() ? undefined : serverError)) : serverError;
+  const ok = touched && value.trim() && !problem ? normaliseIndianMobile(value) : null;
+  return (
+    <Field label={label} hint={hint} error={message}>
+      <span className="flex">
+        <span className="grid place-items-center rounded-l-2xl border-2 border-r-0 border-line bg-app-bg px-4 text-lg text-app-muted">+91</span>
+        <input
+          name={name}
+          data-agent={agent}
+          inputMode="tel"
+          autoComplete="tel-national"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={() => setTouched(true)}
+          aria-invalid={!!message}
+          placeholder={t.phonePlaceholder}
+          className={`${inputClass(!!message)} rounded-l-none`}
+        />
+      </span>
+      {ok && <span className="mt-2 block text-sm font-medium text-green-700">✓ {ok}</span>}
+    </Field>
   );
 }

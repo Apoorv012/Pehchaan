@@ -47,9 +47,11 @@ export function SiteTheme({ theme, children, className = "" }: { theme: Theme; c
 export function SiteRenderer({ doc, profile }: { doc: SiteDoc; profile: BusinessProfile }) {
   return (
     <SiteTheme theme={doc.theme}>
-      {doc.sections.map((s) => (
-        <SectionView key={s.id} section={s} profile={profile} theme={doc.theme} />
-      ))}
+      {doc.sections
+        .filter((s) => !s.hidden)
+        .map((s) => (
+          <SectionView key={s.id} section={s} profile={profile} theme={doc.theme} />
+        ))}
     </SiteTheme>
   );
 }

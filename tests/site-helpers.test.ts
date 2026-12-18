@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultHours, emptyProfile, type BusinessProfile } from "@/lib/profile/schema";
-import { ctaHref, digits, fmtDay, fmtTime, groupedHours, initials, mapsUrl, orderedOfferings } from "@/lib/site/helpers";
+import { ctaHref, digits, fmtDay, fmtTime, groupedHours, initials, mapsUrl, orderedOfferings, spotlight } from "@/lib/site/helpers";
 import { buttonClass, themeStyle } from "@/lib/site/theme";
 import { seedProfile } from "@/seed/profile";
 import { seedFestive, seedTraditional } from "@/seed/sitedocs";
@@ -98,10 +98,13 @@ describe("small helpers", () => {
     expect(initials(undefined)).toBe("?");
   });
 
-  it("orderedOfferings puts featured items first and keeps the rest in order", () => {
+  it("orderedOfferings keeps the owner's own order; spotlight picks the first bestseller", () => {
     const p = { ...emptyProfile(), offerings: [{ id: "a", name: "A" }, { id: "b", name: "B", featured: true }, { id: "c", name: "C" }] };
-    expect(orderedOfferings(p).map((o) => o.id)).toEqual(["b", "a", "c"]);
-    expect(p.offerings.map((o) => o.id)).toEqual(["a", "b", "c"]); // not mutated
+    expect(orderedOfferings(p).map((o) => o.id)).toEqual(["a", "b", "c"]);
+    const s = spotlight(p);
+    expect(s.first.id).toBe("b");
+    expect(s.rest.map((o) => o.id)).toEqual(["a", "c"]);
+    expect(spotlight({ ...p, offerings: p.offerings.map((o) => ({ ...o, featured: false })) }).first.id).toBe("a");
   });
 });
 

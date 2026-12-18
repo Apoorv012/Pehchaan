@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { saveLook } from "@/app/start/look-actions";
 import { resizeImage } from "@/lib/client/resizeImage";
+import { usePastedImages } from "@/lib/client/usePastedImages";
 import { strings, type Lang } from "@/lib/i18n";
 import { applyRemovals, buildBrief, describeBrief, type TraitKey, type Traits } from "@/lib/style/brief";
 import type { LibraryItem } from "@/lib/style/library";
@@ -217,6 +218,7 @@ function ExamplesPanel({ lang, busy, examples, onLink, onShot, onRemove }: { lan
   const t = strings(lang).look;
   const [url, setUrl] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  usePastedImages((files) => onShot(files[0]), !busy);
   return (
     <div className="space-y-4 rounded-2xl bg-card p-5">
       {busy ? (
@@ -248,6 +250,7 @@ function ExamplesPanel({ lang, busy, examples, onLink, onShot, onRemove }: { lan
           />
           <button type="button" onClick={() => input.current?.click()} className="w-full rounded-2xl border-2 border-dashed border-brand/50 px-5 py-5 font-semibold text-brand hover:bg-brand/5" data-agent="look.shot">
             📷 {t.uploadShot}
+            <span className="mt-1 block text-sm font-normal text-app-muted">{strings(lang).menu.pasteHint}</span>
           </button>
         </>
       )}

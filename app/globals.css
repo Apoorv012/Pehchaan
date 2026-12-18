@@ -112,3 +112,6 @@ button:disabled {
   outline: 3px solid var(--app-brand);
   outline-offset: 2px;
 }
+
+/* Co-pilot: the control it is about to use (lib/copilot/player.ts). */
+.copilot-focus{outline:3px solid var(--app-brand)!important;outline-offset:3px;box-shadow:0 0 0 8px color-mix(in srgb,var(--app-brand) 18%,transparent)!important;transition:box-shadow .2s,outline-color .2s;}

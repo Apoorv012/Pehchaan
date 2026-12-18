@@ -29,6 +29,8 @@ export function TalkChat({ id, lang, initial, serverVoice }: { id: string; lang:
   const [pending, start] = useTransition();
   const [error, setError] = useState(false);
   const [voiceError, setVoiceError] = useState<VoiceError | null>(null);
+  // The answer just sent, shown as the owner's bubble at once while the server thinks.
+  const [outgoing, setOutgoing] = useState<{ text: string; mode: Mode } | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const handsFree = useRef(false); // true once the owner answers by voice; mic then reopens by itself
 
@@ -49,11 +51,15 @@ export function TalkChat({ id, lang, initial, serverVoice }: { id: string; lang:
     (a: Omit<Answer, "slot" | "mode">, as: Mode = mode) => {
       if (!question) return;
       setError(false);
+      const shown = [a.text?.trim(), ...(a.values ?? [])].filter(Boolean).join(", ");
+      setOutgoing(shown ? { text: shown, mode: as } : null);
       start(async () => {
         try {
           setState(await answerTalk(id, { ...a, slot: question.slot, mode: as }));
         } catch {
           setError(true);
+        } finally {
+          setOutgoing(null);
         }
       });
     },
@@ -121,10 +127,20 @@ export function TalkChat({ id, lang, initial, serverVoice }: { id: string; lang:
             </p>
           </li>
         ))}
+        {pending && outgoing && (
+          <li className="flex justify-end">
+            <p className="max-w-[85%] whitespace-pre-line rounded-3xl rounded-br-md bg-brand px-5 py-3 text-lg leading-snug text-white">
+              {outgoing.mode === "voice" && <span aria-hidden className="mr-1.5">🎤</span>}
+              {outgoing.text}
+            </p>
+          </li>
+        )}
         {pending && (
           <li className="flex justify-start">
-            <p className="rounded-3xl rounded-bl-md border border-line bg-card px-5 py-3 text-lg text-app-muted">
-              <span className="inline-block animate-pulse">{t.thinking}</span>
+            <p role="status" aria-label={t.thinking} className="flex items-center gap-1.5 rounded-3xl rounded-bl-md border border-line bg-card px-5 py-4">
+              {[0, 150, 300].map((d) => (
+                <span key={d} className="h-2.5 w-2.5 animate-bounce rounded-full bg-app-muted/60" style={{ animationDelay: `${d}ms` }} />
+              ))}
             </p>
           </li>
         )}
@@ -246,7 +262,10 @@ function Composer({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (text.trim() || picked.length) onSend({ text, values: picked });
+                if (text.trim() || picked.length) {
+                  onSend({ text, values: picked });
+                  setText("");
+                }
               }}
               className="flex gap-2"
             >
