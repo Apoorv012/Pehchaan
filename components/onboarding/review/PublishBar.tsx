@@ -10,14 +10,14 @@ export function PublishBar({ id, lang, backHref }: { id: string; lang: Lang; bac
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
-    <div className="sticky bottom-0 z-10 -mx-5 border-t border-line bg-app-bg/95 px-5 py-4 backdrop-blur">
+    <div className="sticky bottom-0 z-10 -mx-5 border-t border-line bg-app-bg/90 px-5 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
       {error && (
-        <p role="alert" className="mb-3 text-center font-medium text-red-700">
+        <p role="alert" className="mb-3 text-center text-sm font-medium text-[#c81e3a]">
           {error}
         </p>
       )}
       <div className="flex flex-col-reverse gap-3 sm:flex-row">
-        <Link href={backHref} className="rounded-full border-2 border-line bg-card px-6 py-3.5 text-center text-lg font-semibold hover:border-brand" data-agent="review.back">
+        <Link href={backHref} className="btn btn-secondary btn-lg" data-agent="review.back">
           ← {t.back}
         </Link>
         <button
@@ -30,7 +30,7 @@ export function PublishBar({ id, lang, backHref }: { id: string; lang: Lang; bac
               if (r?.error) setError(r.error);
             })
           }
-          className="flex-1 rounded-full bg-brand px-8 py-4 text-lg font-semibold text-white shadow-md transition hover:brightness-110 disabled:opacity-60"
+          className="btn btn-primary btn-lg flex-1"
           data-agent="review.publish"
         >
           {pending ? t.publishing : `${t.publish} →`}

@@ -110,9 +110,9 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
         type="button"
         onClick={() => setOpen(true)}
         data-agent="copilot.open"
-        className="fixed bottom-5 right-5 z-30 flex max-w-[calc(100vw-2.5rem)] items-center gap-3 whitespace-nowrap rounded-full bg-brand py-3 pl-3 pr-6 text-lg font-semibold text-white shadow-xl transition hover:brightness-110"
+        className="fixed bottom-5 right-5 z-30 flex h-14 max-w-[calc(100vw-2.5rem)] items-center gap-3 whitespace-nowrap rounded-full bg-app-ink pl-2 pr-5 font-medium text-white shadow-[0_12px_32px_-8px_rgba(16,16,40,0.45)] ring-1 ring-white/10 transition hover:bg-[#1c1c28]"
       >
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-white/20" aria-hidden>
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-[image:var(--app-gradient)]" aria-hidden>
           🎤
         </span>
         <span className="sm:hidden">{t.openShort}</span>
@@ -124,10 +124,10 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
   // While it works, shrink to a pill so the owner can watch the page change.
   if (phase.at === "playing") {
     return (
-      <div role="status" aria-live="polite" className="fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-app-ink px-6 py-3 text-lg font-medium text-white shadow-2xl">
+      <div role="status" aria-live="polite" className="fixed bottom-5 left-1/2 z-30 flex h-12 -translate-x-1/2 items-center gap-3 rounded-full bg-app-ink px-5 font-medium text-white shadow-[var(--shadow-md)]">
         <span className="h-3 w-3 animate-pulse rounded-full bg-brand" aria-hidden />
         {phase.step}
-        <button type="button" onClick={() => stop.current?.abort()} className="ml-2 rounded-full bg-white/15 px-3 py-1 text-sm">
+        <button type="button" onClick={() => stop.current?.abort()} className="ml-2 h-7 rounded-full bg-white/15 px-3 text-sm hover:bg-white/25">
           ■
         </button>
       </div>
@@ -135,9 +135,9 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
   }
 
   return (
-    <section aria-label={t.title} className="fixed inset-x-3 bottom-3 z-30 rounded-3xl border-2 border-line bg-card p-5 shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[26rem]">
+    <section aria-label={t.title} className="fixed inset-x-3 bottom-3 z-30 rounded-xl border border-line bg-card p-5 shadow-[0_24px_64px_-12px_rgba(16,16,40,0.3)] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[26rem]">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{t.title}</h2>
+        <h2 className="font-semibold">{t.title}</h2>
         <button
           type="button"
           onClick={() => {
@@ -146,27 +146,27 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
             setOpen(false);
             setPhase({ at: "idle" });
           }}
-          className="rounded-full px-3 py-1 text-app-muted hover:bg-line/50"
+          className="btn btn-ghost btn-sm"
           aria-label={t.close}
         >
           ✕
         </button>
       </div>
 
-      {"heard" in phase && phase.heard && <p className="mt-3 rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-right text-white">{phase.heard}</p>}
+      {"heard" in phase && phase.heard && <p className="mt-3 ml-auto w-fit max-w-[90%] rounded-xl rounded-br-sm bg-brand px-4 py-2.5 text-white">{phase.heard}</p>}
 
       {phase.at === "thinking" && (
         <p className="mt-3 flex items-center gap-2 text-app-muted" role="status">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden />
+          <span className="h-4 w-4 animate-spin rounded-full border border-brand border-t-transparent" aria-hidden />
           {t.thinking}
         </p>
       )}
 
       {phase.at === "confirm" && (
         <div className="mt-3 space-y-3">
-          <p className="whitespace-pre-line rounded-2xl rounded-bl-md border border-line bg-app-bg px-4 py-3 text-lg">{phase.plan.confirm}</p>
+          <p className="whitespace-pre-line rounded-xl rounded-bl-sm border border-line bg-app-bg px-4 py-3">{phase.plan.confirm}</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => run(phase.heard, phase.plan)} data-agent="copilot.yes" className="flex-1 rounded-full bg-brand px-5 py-3 text-lg font-semibold text-white">
+            <button type="button" onClick={() => run(phase.heard, phase.plan)} data-agent="copilot.yes" className="btn btn-primary btn-lg flex-1">
               {t.confirmYes}
             </button>
             <button
@@ -176,7 +176,7 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
                 setPhase({ at: "said", text: t.cancelled, tone: "info" });
               }}
               data-agent="copilot.no"
-              className="rounded-full border-2 border-line px-6 py-3 text-lg font-semibold"
+              className="btn btn-secondary btn-lg"
             >
               {t.confirmNo}
             </button>
@@ -186,7 +186,7 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
       )}
 
       {phase.at === "said" && (
-        <p className={`mt-3 rounded-2xl rounded-bl-md px-4 py-3 text-lg ${phase.tone === "ok" ? "bg-green-50 text-green-900" : phase.tone === "error" ? "bg-red-50 text-red-900" : "border border-line bg-app-bg"}`} role="status">
+        <p className={`mt-3 rounded-xl rounded-bl-sm border px-4 py-3 ${phase.tone === "ok" ? "border-[#bfe8cf] bg-[#effaf3] text-[#0c6b35]" : phase.tone === "error" ? "border-[#f8c9d0] bg-[#fff1f3] text-[#a3132c]" : "border-line bg-app-bg"}`} role="status">
           {phase.tone === "ok" && "✓ "}
           {phase.text}
         </p>
@@ -199,7 +199,7 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
             onClick={listen}
             disabled={busy}
             data-agent="copilot.mic"
-            className={`flex w-full items-center justify-center gap-3 rounded-full px-6 py-4 text-lg font-semibold text-white transition disabled:opacity-60 ${phase.at === "listening" ? "bg-red-600" : "bg-brand hover:brightness-110"}`}
+            className={`btn btn-lg btn-block text-white ${phase.at === "listening" ? "bg-[#e5484d]" : "btn-primary"}`}
           >
             <span aria-hidden className={phase.at === "listening" ? "animate-pulse" : ""}>🎤</span>
             {phase.at === "listening" ? t.listening : phase.at === "said" ? t.again : t.open}
@@ -211,8 +211,8 @@ export function Copilot({ id, lang, serverVoice, waitForSave }: { id: string; la
               void ask(text);
             }}
           >
-            <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy} placeholder={t.placeholder} aria-label={t.placeholder} data-agent="copilot.input" className="min-w-0 flex-1 rounded-full border-2 border-line bg-app-bg px-4 py-2.5 outline-none focus:border-brand" />
-            <button type="submit" disabled={busy || !text.trim()} className="rounded-full border-2 border-brand px-4 font-semibold text-brand disabled:opacity-40" data-agent="copilot.send">
+            <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy} placeholder={t.placeholder} aria-label={t.placeholder} data-agent="copilot.input" className="input !h-10 min-w-0 flex-1" />
+            <button type="submit" disabled={busy || !text.trim()} className="btn btn-secondary" data-agent="copilot.send">
               {t.send}
             </button>
           </form>

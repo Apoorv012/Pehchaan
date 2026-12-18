@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
 import { allFontVariables } from "@/lib/site/fonts";
 import "./globals.css";
+
+/** The app's own type (sites use their theme fonts). */
+const geist = Geist({ subsets: ["latin"], variable: "--f-geist", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Pehchaan: your shop's website, made by talking",
@@ -9,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${allFontVariables} h-full antialiased`}>
+    <html lang="en" className={`${allFontVariables} ${geist.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

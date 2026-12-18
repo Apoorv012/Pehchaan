@@ -17,6 +17,10 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT ${to}`);
   },
 }));
+// The logged-in account: owns every business these tests make, unless a test says otherwise.
+const OWNER = "6b0000000000000000000001";
+let me: string | null = OWNER;
+vi.mock("@/lib/auth/session", () => ({ currentAccountId: async () => me }));
 const aiTurn = vi.fn();
 vi.mock("@/lib/interview/ai", () => ({ aiInterviewTurn: (...args: unknown[]) => aiTurn(...args) }));
 
@@ -36,8 +40,9 @@ afterAll(() => disconnectDb());
 
 beforeEach(async () => {
   aiTurn.mockReset();
+  me = OWNER;
   const profile = { ...emptyProfile("en"), name: "Gupta Tailors", city: "Jaipur", phone: "+91 98290 12345", address: "MI Road" };
-  const biz = await Business.create({ slug: `draft-${Date.now()}`, status: "talk", profile });
+  const biz = await Business.create({ slug: `draft-${Date.now()}`, status: "talk", profile, owner: OWNER });
   id = String(biz._id);
 });
 
@@ -135,5 +140,13 @@ describe("talk actions", () => {
   it("Continue moves the business to the menu step", async () => {
     await expect(finishTalk(id)).rejects.toThrow(`NEXT_REDIRECT /start/${id}/menu`);
     expect((await Business.findById(id).lean())!.status).toBe("menu");
+  });
+
+  it("refuses someone who doesn't own the business, and anyone logged out", async () => {
+    me = "6b0000000000000000000002";
+    await expect(getTalk(id)).rejects.toThrow("Not allowed");
+    me = null;
+    await expect(finishTalk(id)).rejects.toThrow("Not allowed");
+    expect((await Business.findById(id).lean())!.status).toBe("talk");
   });
 });

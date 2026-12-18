@@ -1,5 +1,6 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Business } from "@/lib/db/models";
@@ -24,6 +25,7 @@ export type LookInput = z.infer<typeof LookInput>;
  * server-side by id, so the client can't inject arbitrary "library" traits.
  */
 export async function saveLook(id: string, input: LookInput): Promise<{ error: string } | void> {
+  await assertCanEdit(id);
   const parsed = LookInput.safeParse(input);
   if (!parsed.success) return { error: z.prettifyError(parsed.error) };
   const biz = await getOnboarding(id);

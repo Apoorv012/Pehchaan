@@ -1,5 +1,6 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Business, type VersionMeta } from "@/lib/db/models";
@@ -19,6 +20,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * starting a second generation; they wait for the first one instead.
  */
 export async function makeVersions(id: string, opts: { again?: boolean } = {}): Promise<{ ok: boolean }> {
+  await assertCanEdit(id);
   const biz = await getOnboarding(id);
   if (!biz) return { ok: false };
   if (biz.versions.length === 3 && !opts.again) return { ok: true };
@@ -52,6 +54,7 @@ export async function makeVersions(id: string, opts: { again?: boolean } = {}): 
 
 /** Save every choice as the owner makes it, so a refresh or the co-pilot sees the same state. */
 export async function savePicks(id: string, picks: Picks): Promise<{ ok: boolean }> {
+  await assertCanEdit(id);
   const parsed = PicksSchema.safeParse(picks);
   if (!parsed.success) return { ok: false };
   const res = await Business.updateOne({ _id: id }, { $set: { picks: parsed.data } });
@@ -60,6 +63,7 @@ export async function savePicks(id: string, picks: Picks): Promise<{ ok: boolean
 
 /** "This looks good": assemble the chosen parts into one draft and go to the final check. */
 export async function finaliseChoice(id: string, picks: Picks): Promise<{ error: string } | void> {
+  await assertCanEdit(id);
   const parsed = PicksSchema.safeParse(picks);
   if (!parsed.success) return { error: z.prettifyError(parsed.error) };
   const biz = await getOnboarding(id);

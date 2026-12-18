@@ -1,3 +1,4 @@
+import { currentAccountId } from "@/lib/auth/session";
 import { extractFromImages, extractFromLink, extractFromText } from "@/lib/menu/extract";
 
 /**
@@ -13,6 +14,8 @@ const MAX_IMAGES = 5;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 export async function POST(req: Request) {
+  // AI calls cost money: only for logged-in owners.
+  if (!(await currentAccountId())) return Response.json({ error: "login" }, { status: 401 });
   const form = await req.formData().catch(() => null);
   if (!form) return Response.json({ error: "Expected form data" }, { status: 400 });
   const kind = String(form.get("kind") ?? "");

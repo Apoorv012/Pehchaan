@@ -34,7 +34,7 @@ const MARK: Record<CheckItem["status"], { icon: string; cls: string }> = {
 export function Checklist({ items, lang }: { items: CheckItem[]; lang: Lang }) {
   const t = strings(lang).review;
   return (
-    <section className="rounded-3xl border-2 border-line bg-card p-6" data-agent="review.checklist">
+    <section className="card card-pad" data-agent="review.checklist">
       <h2 className="text-xl font-semibold">{t.checkedTitle}</h2>
       <ul className="mt-4 space-y-3">
         {items.map((item) => (

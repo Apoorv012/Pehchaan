@@ -3,7 +3,7 @@ import type { CategoryKey } from "@/lib/profile/schema";
 import type { Traits } from "./brief";
 
 /** The inspiration library: real sites captured once, with pre-analysed traits. See scripts/*-inspiration.ts. */
-export type LibraryItem = { id: string; url: string; host: string; categories: string[]; image: string; traits: Traits };
+export type LibraryItem = { id: string; url: string /* "" for design shots */; host: string; categories: string[]; image: string; traits: Traits };
 
 export const LIBRARY: LibraryItem[] = (library as { items: LibraryItem[] }).items;
 

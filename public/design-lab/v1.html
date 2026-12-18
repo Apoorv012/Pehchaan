@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Version 1 · Gulabi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Mukta:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#fff6f8;--ink:#2a1036;--muted:#7a5a7f;--pink:#e0218a;--pink-soft:#ffd6ea;--indigo:#3b2bbf;--marigold:#ffb627;--mint:#c9f2de;--card:#ffffff;--line:#f3d3e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans","Mukta",system-ui,sans-serif;line-height:1.55}
+  [lang=hi]{font-family:"Mukta",sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  .serif{font-family:"Fraunces",serif;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:700;font-size:17px;transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-pink{background:var(--pink);color:#fff;box-shadow:0 10px 24px -8px rgba(224,33,138,.6)}
+  .btn-ghost{border:2px solid var(--ink);color:var(--ink)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--pink-soft);color:#a0115f;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  /* jaali dot pattern */
+  .jaali{background-image:radial-gradient(rgba(224,33,138,.16) 1.6px,transparent 1.7px);background-size:18px 18px}
+
+  nav.top{padding:22px 0}
+  nav.top .wrap{display:flex;align-items:center;gap:28px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  .logo i{width:34px;height:34px;border-radius:12px 12px 12px 4px;background:linear-gradient(135deg,var(--pink),var(--indigo));display:grid;place-items:center;color:#fff;font-style:normal;font-family:"Mukta";font-size:18px}
+  nav.top .links{display:flex;gap:24px;color:var(--muted);font-weight:600;margin-left:auto}
+  nav.top .btn{padding:10px 20px;font-size:15px}
+
+  .hero{padding:40px 0 90px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  .hero h1{font-size:68px;line-height:1.02;margin:22px 0 10px}
+  .hero h1 em{font-style:italic;color:var(--pink)}
+  .hero .hi{font-size:26px;color:var(--indigo);font-weight:700}
+  .hero p.sub{font-size:19px;color:var(--muted);margin:22px 0 34px;max-width:520px}
+  .hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .trust{display:flex;gap:18px;margin-top:34px;color:var(--muted);font-size:14px;font-weight:600}
+  .trust span{display:flex;align-items:center;gap:6px}
+  .trust b{width:8px;height:8px;border-radius:50%;background:var(--marigold)}
+
+  .arch{position:relative;justify-self:center;width:380px;height:520px;border-radius:190px 190px 28px 28px;background:linear-gradient(160deg,var(--pink) 0%,#b5179e 45%,var(--indigo) 100%);padding:26px;display:flex;align-items:flex-end;box-shadow:0 40px 80px -30px rgba(59,43,191,.55)}
+  .arch::before{content:"";position:absolute;inset:14px;border-radius:176px 176px 20px 20px;border:2px dashed rgba(255,255,255,.35)}
+  .phone{position:relative;width:100%;background:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 40px -10px rgba(0,0,0,.35)}
+  .phone .ph-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .phone .ph-head small{margin-left:auto;color:var(--pink);font-size:12px}
+  .bub{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px}
+  .bub.q{background:var(--pink-soft);border-bottom-left-radius:4px}
+  .bub.a{align-self:flex-end;background:var(--indigo);color:#fff;border-bottom-right-radius:4px}
+  .mic{align-self:center;margin-top:6px;width:58px;height:58px;border-radius:50%;background:var(--pink);display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:0 0 0 10px var(--pink-soft)}
+  .sticker{position:absolute;padding:10px 16px;border-radius:16px;background:var(--marigold);font-weight:800;font-size:14px;box-shadow:0 10px 20px -8px rgba(0,0,0,.25)}
+  .sticker.s1{top:60px;left:-60px;transform:rotate(-8deg)}
+  .sticker.s2{top:180px;right:-50px;background:var(--mint);transform:rotate(6deg)}
+
+  section.block{padding:96px 0}
+  .head{text-align:center;max-width:640px;margin:0 auto 54px}
+  .head h2{font-size:48px;line-height:1.08;margin:16px 0 12px}
+  .head p{color:var(--muted);font-size:18px}
+
+  .steps{background:#fff}
+  .steps .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .step{border-radius:28px;padding:34px 30px;position:relative;overflow:hidden}
+  .step:nth-child(1){background:var(--pink-soft)}
+  .step:nth-child(2){background:#e4e0ff}
+  .step:nth-child(3){background:var(--mint)}
+  .step .num{font-family:"Fraunces";font-size:84px;line-height:1;font-weight:700;opacity:.18;position:absolute;right:20px;top:10px}
+  .step .ic{width:56px;height:56px;border-radius:18px;background:#fff;display:grid;place-items:center;font-size:26px;margin-bottom:22px}
+  .step h3{font-size:24px;margin-bottom:8px}
+  .step p{color:#4f3a56}
+
+  .designs .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  .mini{background:#fff;border-radius:24px;padding:14px;border:2px solid var(--line);transition:border-color .2s,transform .2s}
+  .mini:hover{transform:translateY(-4px);border-color:var(--pink)}
+  .mini.sel{border-color:var(--pink);box-shadow:0 0 0 6px var(--pink-soft)}
+  .mini .shot{height:240px;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+  .mini .shot b{font-size:22px}
+  .mini .shot span{font-size:13px;opacity:.85}
+  .mini .shot .pill{align-self:flex-start;margin-top:8px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+  .mini .row{display:flex;align-items:center;justify-content:space-between;padding:14px 6px 4px;font-weight:700}
+  .mini .row small{color:var(--pink)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:6px}
+  .chips span{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600}
+
+  .copilot{background:var(--ink);color:#fff;border-radius:44px;margin:0 28px}
+  .copilot .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+  .copilot h2{font-size:48px;line-height:1.08;margin:16px 0}
+  .copilot p{color:#d8c4de;font-size:18px}
+  .copilot .eyebrow{background:rgba(255,182,39,.18);color:var(--marigold)}
+  .dash{background:#fff;color:var(--ink);border-radius:28px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+  .dash .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .dash .top b{font-size:20px}
+  .dash .live{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--mint);color:#11643c}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .stat{border-radius:18px;padding:14px;background:var(--bg)}
+  .stat small{color:var(--muted);font-weight:600;font-size:12px}
+  .stat b{display:block;font-size:26px;font-family:"Fraunces"}
+  .stat:nth-child(1) b{color:var(--pink)}.stat:nth-child(2) b{color:var(--indigo)}.stat:nth-child(3) b{color:#c27c00}
+  .item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:2px solid var(--line)}
+  .item.hl{border-color:var(--pink);box-shadow:0 0 0 5px var(--pink-soft)}
+  .item .dot{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--marigold),#ff7aa8)}
+  .item s{color:var(--muted);margin-left:auto}
+  .item b.p{color:var(--pink);font-size:18px}
+  .voice{margin-top:14px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:999px;background:var(--indigo);color:#fff;font-weight:600}
+  .voice i{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--indigo);display:grid;place-items:center;font-style:normal}
+
+  .start .card{max-width:760px;margin:0 auto;background:#fff;border-radius:36px;padding:48px;box-shadow:0 30px 60px -30px rgba(42,16,54,.3)}
+  .progress{display:flex;gap:6px;margin-bottom:26px}
+  .progress i{height:6px;flex:1;border-radius:9px;background:var(--line)}
+  .progress i.on{background:var(--pink)}
+  .start h2{font-size:42px;line-height:1.1}
+  .start .hi2{font-size:24px;color:var(--indigo);font-weight:700;margin-top:4px}
+  .start p{color:var(--muted);margin:14px 0 26px;font-size:17px}
+  .langs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .lang{display:flex;align-items:center;justify-content:space-between;padding:24px;border-radius:24px;border:2px solid var(--line);background:var(--bg);transition:.2s}
+  .lang:hover{border-color:var(--pink);background:#fff}
+  .lang b{font-size:28px;display:block}
+  .lang small{color:var(--muted);font-weight:600}
+  .lang i{width:50px;height:50px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-style:normal;font-size:20px}
+  .lang:nth-child(2) i{background:var(--indigo)}
+
+  footer.cta{padding:100px 0 120px;text-align:center}
+  footer.cta h2{font-size:58px;line-height:1.05;max-width:760px;margin:0 auto 14px}
+  footer.cta h2 em{color:var(--pink)}
+  footer.cta p{color:var(--muted);font-size:19px;margin-bottom:30px}
+  .fine{margin-top:60px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body data-version="1" data-vname="Gulabi">
+
+<nav class="top" data-part="Nav">
+  <div class="wrap">
+    <a class="logo" href="#"><i>प</i>Pehchaan</a>
+    <div class="links"><a href="#">How it works</a><a href="#">Examples</a><a href="#">My websites</a></div>
+    <a class="btn btn-pink" href="#">Start free</a>
+  </div>
+</nav>
+
+<header class="hero" data-part="Hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">✦ Made for Indian shops</span>
+      <h1 class="serif">Your shop's website. <em>Just talk.</em></h1>
+      <div class="hi" lang="hi">बस बोलिए, वेबसाइट हम बनाएँगे।</div>
+      <p class="sub">Answer a few questions in Hindi or English, by voice, chat or taps. Pick what you like from three designs. Then an assistant keeps it running with you.</p>
+      <div class="ctas">
+        <a class="btn btn-pink" href="#">Start, it's free →</a>
+        <a class="btn btn-ghost" href="#">See a finished site</a>
+      </div>
+      <div class="trust"><span><b></b>About 10 minutes</span><span><b></b>No typing needed</span><span><b></b>Share on WhatsApp</span></div>
+    </div>
+    <div class="arch">
+      <div class="sticker s1">🎙️ Hindi + English</div>
+      <div class="sticker s2">3 designs to pick</div>
+      <div class="phone">
+        <div class="ph-head">Pehchaan <small>● Listening</small></div>
+        <div class="bub q">What's your shop called?</div>
+        <div class="bub a">Meera Sweets, near Johari Bazaar</div>
+        <div class="bub q" lang="hi">आपकी सबसे मशहूर मिठाई कौन सी है?</div>
+        <div class="bub a" lang="hi">काजू कतली और घेवर</div>
+        <div class="mic">🎙</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="block steps" data-part="Steps">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">How it works</span><h2 class="serif">Three steps. No computer skills.</h2><p>If you can send a voice note, you can make your website.</p></div>
+    <div class="grid">
+      <div class="step"><div class="num">1</div><div class="ic">🎙️</div><h3>Talk</h3><p>Tell us about your shop the way you'd tell a customer. Speak, type or tap.</p></div>
+      <div class="step"><div class="num">2</div><div class="ic">🎨</div><h3>Pick</h3><p>We make three designs. Take the parts you like from each one.</p></div>
+      <div class="step"><div class="num">3</div><div class="ic">📲</div><h3>Share</h3><p>Get a link, a QR code for your counter and a WhatsApp message.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block designs jaali" data-part="Designs">
+  <div class="wrap">
+    <div class="head"><span class="eyebrow">Choose</span><h2 class="serif">Three looks for Meera Sweets</h2><p>Like the top of one and the menu of another? Mix them.</p></div>
+    <div class="grid">
+      <div class="mini sel">
+        <div class="shot" style="background:linear-gradient(160deg,#ffe3ef,#ffb3d1)"><b class="serif" style="color:#7a0b45">Meera Sweets</b><span style="color:#7a0b45">Pure ghee mithai since 1982</span><span class="pill" style="background:#e0218a;color:#fff">Order on WhatsApp</span></div>
+        <div class="row">Festive <small>✓ Selected</small></div>
+        <div class="chips"><span>Hero ♥</span><span>Menu</span><span>Photos</span></div>
+      </div>
+      <div class="mini">
+        <div class="shot" style="background:#1f2a44;color:#fff"><b class="serif">MEERA</b><span>Sweets & namkeen · Jaipur</span><span class="pill" style="background:#ffb627;color:#1f2a44">Call now</span></div>
+        <div class="row">Classic <small>Pick parts</small></div>
+        <div class="chips"><span>Hero</span><span>Menu ♥</span><span>Photos</span></div>
+      </div>
+      <div class="mini">
+        <div class="shot" style="background:#c9f2de;color:#0f4d33"><b>meera sweets</b><span>Fresh every morning</span><span class="pill" style="background:#0f4d33;color:#fff">See menu</span></div>
+        <div class="row">Fresh <small>Pick parts</small></div>
+        <div class="chips"><span>Hero</span><span>Menu</span><span>Photos ♥</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block copilot" data-part="Co-pilot">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Your assistant</span>
+      <h2 class="serif">Change prices by just saying it.</h2>
+      <p>Say “make kaju katli ₹480”. The assistant finds it, changes it and shows you what it did. Every click happens in front of you.</p>
+    </div>
+    <div class="dash">
+      <div class="top"><b>Meera Sweets</b><span class="live">● Live</span></div>
+      <div class="stats">
+        <div class="stat"><small>Visits this week</small><b>312</b></div>
+        <div class="stat"><small>WhatsApp taps</small><b>41</b></div>
+        <div class="stat"><small>Calls</small><b>18</b></div>
+      </div>
+      <div class="item hl"><div class="dot"></div><div><b>Kaju katli</b><br /><small style="color:var(--muted)">per kg</small></div><s>₹440</s><b class="p">₹480</b></div>
+      <div class="voice"><i>🎙</i><span lang="hi">“काजू कतली ₹480 कर दो” · Done ✓</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block start" data-part="Start screen">
+  <div class="wrap">
+    <div class="card">
+      <div class="progress"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h2 class="serif">Let's make your website</h2>
+      <div class="hi2" lang="hi">चलिए आपकी वेबसाइट बनाते हैं</div>
+      <p>I'll ask a few simple questions. You answer by talking, typing or tapping. Takes about 10 minutes.</p>
+      <div class="langs">
+        <a class="lang" href="#"><span><b>English</b><small>Start →</small></span><i>→</i></a>
+        <a class="lang" href="#"><span><b lang="hi">हिन्दी</b><small lang="hi">शुरू करें →</small></span><i>→</i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="cta" data-part="Footer">
+  <div class="wrap">
+    <h2 class="serif">Give your shop the <em>pehchaan</em> it deserves.</h2>
+    <p>Free to start. Ready before your chai gets cold.</p>
+    <a class="btn btn-pink" href="#">Make my website →</a>
+    <div class="fine">Pehchaan · Made in India</div>
+  </div>
+</footer>
+
+<script src="lab.js"></script>
+</body>
+</html>

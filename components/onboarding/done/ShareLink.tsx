@@ -26,22 +26,22 @@ export function ShareLink({ url, name, lang }: { url: string; name: string; lang
           value={url}
           onFocus={(e) => e.currentTarget.select()}
           aria-label="Website link"
-          className="min-w-0 flex-1 rounded-full border-2 border-line bg-card px-5 py-3 text-lg font-medium"
+          className="input min-w-0 flex-1 font-medium"
           data-agent="done.url"
         />
-        <button type="button" onClick={copy} className="rounded-full border-2 border-brand px-5 font-semibold text-brand hover:bg-brand/5" data-agent="done.copy">
+        <button type="button" onClick={copy} className="btn btn-secondary !h-11" data-agent="done.copy">
           {copied ? `✓ ${t.copied}` : t.copy}
         </button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <a href={url} target="_blank" rel="noreferrer" className="rounded-full bg-brand px-6 py-4 text-center text-lg font-semibold text-white shadow-md transition hover:brightness-110" data-agent="done.open">
+        <a href={url} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg" data-agent="done.open">
           {t.open} ↗
         </a>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(t.whatsappText(name, url))}`}
           target="_blank"
           rel="noreferrer"
-          className="rounded-full bg-[#25D366] px-6 py-4 text-center text-lg font-semibold text-white shadow-md transition hover:brightness-105"
+          className="btn btn-whatsapp btn-lg"
           data-agent="done.whatsapp"
         >
           {t.whatsapp}

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Business } from "@/lib/db/models";
@@ -11,6 +12,7 @@ const ItemsSchema = z.array(MenuItemSchema).max(100);
 
 /** Save the list the owner confirmed as their offerings, then go to the Look step. */
 export async function saveMenu(id: string, items: MenuItem[]): Promise<{ error: string } | void> {
+  await assertCanEdit(id);
   const parsed = ItemsSchema.safeParse(items.filter((i) => i.name?.trim()));
   if (!parsed.success) return { error: z.prettifyError(parsed.error) };
   const biz = await getOnboarding(id);

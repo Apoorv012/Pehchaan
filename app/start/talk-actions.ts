@@ -1,5 +1,6 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
 import { redirect } from "next/navigation";
 import { withFallback } from "@/lib/ai/gemini";
 import { db } from "@/lib/db/mongo";
@@ -22,6 +23,7 @@ async function loadInterview(businessId: string) {
 
 /** Get the interview for this business, starting it with the first scripted question if needed. */
 export async function getTalk(id: string): Promise<TalkState | null> {
+  await assertCanEdit(id);
   const biz = await getOnboarding(id);
   if (!biz) return null;
   let iv = await loadInterview(id);
@@ -44,6 +46,7 @@ function ownerText(a: Answer, lang: "en" | "hi", profile: BusinessProfile): stri
 
 /** One turn: save the answer, update the profile, ask the next question (or finish). */
 export async function answerTalk(id: string, answer: Answer): Promise<TalkState> {
+  await assertCanEdit(id);
   const biz = await getOnboarding(id);
   const iv = await loadInterview(id);
   if (!biz || !iv) throw new Error("Interview not found");
@@ -107,6 +110,7 @@ export async function answerTalk(id: string, answer: Answer): Promise<TalkState>
 
 /** "Change" on the summary card: ask about one topic again. */
 export async function redoTalkSlot(id: string, slot: TalkSlot): Promise<TalkState> {
+  await assertCanEdit(id);
   const biz = await getOnboarding(id);
   const iv = await loadInterview(id);
   if (!biz || !iv || !TALK_SLOTS.includes(slot)) throw new Error("Interview not found");
@@ -117,6 +121,7 @@ export async function redoTalkSlot(id: string, slot: TalkSlot): Promise<TalkStat
 
 /** Leave the interview (from the summary) and go to the Menu step. */
 export async function finishTalk(id: string) {
+  await assertCanEdit(id);
   const biz = await getOnboarding(id);
   if (!biz) throw new Error("Business not found");
   await Business.updateOne({ _id: id }, { $set: { status: advance(biz.status, "talk") } });

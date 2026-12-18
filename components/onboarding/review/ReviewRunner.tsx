@@ -36,8 +36,8 @@ export function ReviewRunner({ id, lang }: { id: string; lang: Lang }) {
     <div className="mx-auto max-w-md py-12 text-center" role="status" aria-live="polite">
       {failed ? (
         <>
-          <p className="text-lg font-medium text-red-800">{t.failed}</p>
-          <button type="button" onClick={run} className="mt-6 rounded-full bg-brand px-8 py-3 text-lg font-semibold text-white">
+          <p className="font-medium text-[#a3132c]">{t.failed}</p>
+          <button type="button" onClick={run} className="btn btn-primary mt-6">
             {t.retry}
           </button>
         </>
@@ -47,8 +47,8 @@ export function ReviewRunner({ id, lang }: { id: string; lang: Lang }) {
           <h2 className="mt-8 text-2xl font-semibold">{t.checking}</h2>
           <ol className="mt-6 space-y-2 text-left">
             {t.checkingSteps.map((s, i) => (
-              <li key={s} className={`flex items-center gap-3 text-lg ${i <= step ? "text-app-ink" : "text-app-muted/50"}`}>
-                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm ${i < step ? "bg-brand text-white" : i === step ? "border-2 border-brand" : "border-2 border-line"}`}>{i < step ? "✓" : ""}</span>
+              <li key={s} className={`flex items-center gap-3 text-lg ${i <= step ? "text-app-ink" : "text-app-subtle"}`}>
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm ${i < step ? "bg-brand text-white" : i === step ? "border border-brand" : "border border-line"}`}>{i < step ? "✓" : ""}</span>
                 {s}
               </li>
             ))}

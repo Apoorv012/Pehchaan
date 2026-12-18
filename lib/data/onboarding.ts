@@ -1,6 +1,7 @@
 import "server-only";
 import { isValidObjectId } from "mongoose";
 import { notFound, redirect } from "next/navigation";
+import { guardPage } from "@/lib/auth/owner";
 import { db } from "@/lib/db/mongo";
 import { Business, type BusinessDoc } from "@/lib/db/models";
 import { canOpen, stepPath, type OnboardingStep } from "@/lib/onboarding/steps";
@@ -20,6 +21,7 @@ export async function getOnboarding(id: string): Promise<BusinessDoc | null> {
 export async function loadStep(id: string, step: OnboardingStep): Promise<BusinessDoc> {
   const biz = await getOnboarding(id);
   if (!biz) notFound();
+  await guardPage(id, biz.owner, biz.isDemo, stepPath(id, step));
   if (!canOpen(biz.status, step)) redirect(stepPath(id, biz.status));
   return biz;
 }

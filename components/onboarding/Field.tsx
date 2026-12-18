@@ -13,13 +13,13 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="flex items-baseline gap-2 text-base font-medium">
+      <span className="label flex items-baseline gap-2">
         {label}
-        {hint && <span className="text-sm font-normal text-app-muted">({hint})</span>}
+        {hint && <span className="hint font-normal">({hint})</span>}
       </span>
       <span className="mt-2 block">{children}</span>
       {error && (
-        <span role="alert" className="mt-2 block text-sm font-medium text-red-700">
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-[#c81e3a]">
           {error}
         </span>
       )}
@@ -28,15 +28,13 @@ export function Field({
 }
 
 export const inputClass = (invalid?: boolean) =>
-  `block w-full rounded-2xl border-2 bg-card px-4 py-3.5 text-lg outline-none transition placeholder:text-app-muted/50 focus:border-brand ${
-    invalid ? "border-red-600" : "border-line"
-  }`;
+  `input ${invalid ? "!border-[#e5484d]" : ""}`;
 
 export function Toggle({ name, label, defaultChecked, onChange }: { name: string; label: string; defaultChecked?: boolean; onChange?: (on: boolean) => void }) {
   return (
     <label className="flex cursor-pointer items-center gap-3 py-1">
       <input type="checkbox" name={name} defaultChecked={defaultChecked} onChange={(e) => onChange?.(e.target.checked)} className="peer sr-only" />
-      <span className="relative h-7 w-12 shrink-0 rounded-full bg-line transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
+      <span className="relative h-6 w-10 shrink-0 rounded-full bg-line-strong transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-4" />
       <span className="text-base">{label}</span>
     </label>
   );

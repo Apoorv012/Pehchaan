@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveDetails, saveHours, saveOfferings, setSectionVisible, type SaveResult } from "@/app/dashboard/actions";
 import { setItemPhoto, setShopPhoto } from "@/app/photo-actions";
@@ -19,8 +20,8 @@ export type OnSaved = (r: SaveResult) => void;
 function SaveButton({ lang, pending, agent }: { lang: Lang; pending: boolean; agent: string }) {
   const t = strings(lang).dash;
   return (
-    <div className="sticky bottom-0 -mx-5 mt-6 border-t border-line bg-app-bg/95 px-5 py-4 backdrop-blur">
-      <button type="submit" disabled={pending} data-agent={agent} className="w-full rounded-full bg-brand px-8 py-4 text-lg font-semibold text-white shadow-md transition hover:brightness-110 disabled:opacity-60">
+    <div className="sticky bottom-0 -mx-5 mt-6 border-t border-line bg-app-bg/90 px-5 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
+      <button type="submit" disabled={pending} data-agent={agent} className="btn btn-primary btn-lg btn-block">
         {pending ? t.saving : t.save}
       </button>
     </div>
@@ -30,9 +31,9 @@ function SaveButton({ lang, pending, agent }: { lang: Lang; pending: boolean; ag
 function Labeled({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-base font-medium">{label}</span>
+      <span className="label">{label}</span>
       <span className="mt-2 block">{children}</span>
-      {error && <span role="alert" className="mt-1.5 block text-sm font-medium text-red-700">{error}</span>}
+      {error && <span role="alert" className="mt-1.5 block text-sm font-medium text-[#c81e3a]">{error}</span>}
     </label>
   );
 }
@@ -137,7 +138,7 @@ export function MenuPanel({ id, lang, offerings, onSaved }: { id: string; lang: 
           />
         ))}
       </ul>
-      <button type="button" onClick={() => setRows((rs) => [...rs, { id: `new-${++newRow}`, name: "" }])} data-agent="dash.menu.add" className="rounded-full border-2 border-dashed border-line px-5 py-2.5 font-semibold text-app-muted hover:border-brand hover:text-brand">
+      <button type="button" onClick={() => setRows((rs) => [...rs, { id: `new-${++newRow}`, name: "" }])} data-agent="dash.menu.add" className="btn btn-secondary border-dashed">
         + {t.add}
       </button>
       <SaveButton lang={lang} pending={pending} agent="dash.menu.save" />
@@ -165,15 +166,24 @@ export function WebsitePanel({ id, lang, site, onSaved }: { id: string; lang: La
   const [pending, start] = useTransition();
   const [hidden, setHidden] = useState(() => new Set(site?.sections.filter((s) => s.hidden).map((s) => s.type)));
   const present = TOGGLE_SECTIONS.filter((type) => site?.sections.some((s) => s.type === type));
+  const e = strings(lang).edit;
   return (
     <div className="space-y-4">
+      <Link href={`/dashboard/${id}/edit`} className="card card-pad card-link flex items-center gap-4 !border-brand/40 bg-brand-soft hover:!border-brand" data-agent="dash.website.edit">
+        <span className="icon-tile bg-card">✎</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-brand">{e.open}</span>
+          <span className="mt-0.5 block text-sm text-app-muted">{e.openHint}</span>
+        </span>
+        <span aria-hidden className="text-brand">→</span>
+      </Link>
       <p className="text-app-muted">{t.hint}</p>
-      <ul className="divide-y divide-line rounded-2xl border-2 border-line bg-card">
+      <ul className="card divide-y divide-line">
         {present.map((type) => {
           const on = !hidden.has(type);
           return (
-            <li key={type} className="flex items-center justify-between gap-4 px-5 py-4">
-              <span className="text-lg font-medium">{t.sections[type]}</span>
+            <li key={type} className="flex items-center justify-between gap-4 px-5 py-3.5">
+              <span className="font-medium">{t.sections[type]}</span>
               <button
                 type="button"
                 role="switch"
@@ -193,9 +203,9 @@ export function WebsitePanel({ id, lang, site, onSaved }: { id: string; lang: La
                 }
                 className="flex items-center gap-3"
               >
-                <span className={`text-sm font-semibold ${on ? "text-brand" : "text-app-muted"}`}>{on ? t.shown : t.hidden}</span>
-                <span className={`relative h-7 w-12 rounded-full transition ${on ? "bg-brand" : "bg-line"}`}>
-                  <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${on ? "left-6" : "left-1"}`} />
+                <span className={`text-sm ${on ? "text-app-ink" : "text-app-muted"}`}>{on ? t.shown : t.hidden}</span>
+                <span className={`relative h-6 w-10 rounded-full transition ${on ? "bg-brand" : "bg-line-strong"}`}>
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition ${on ? "left-[1.125rem]" : "left-0.5"}`} />
                 </span>
               </button>
             </li>
@@ -234,7 +244,7 @@ export function PhotosPanel({ id, lang, profile, onSaved }: { id: string; lang: 
     <div className="space-y-10">
       <p className="text-lg text-app-muted">{t.hint}</p>
       <section>
-        <h2 className="text-xl font-semibold">{t.shop}</h2>
+        <h2 className="text-lg font-semibold">{t.shop}</h2>
         <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
           {slots.map(({ slot, label }) => (
             <li key={slot}>

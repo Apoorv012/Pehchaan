@@ -66,17 +66,19 @@ export function Dashboard({
 
   return (
     <div className="flex min-h-screen flex-col pb-28" lang={lang}>
-      <header className="sticky top-0 z-20 border-b border-line bg-app-bg/90 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Pehchaan</p>
-            <p className="truncate text-lg font-semibold" data-agent="dash.shopName">{profile.name}</p>
-          </div>
-          <a href={siteUrl} target="_blank" rel="noreferrer" className="ml-auto shrink-0 rounded-full border-2 border-line px-4 py-2 font-semibold hover:border-brand" data-agent="dash.viewSite">
+      <header className="sticky top-0 z-20 border-b border-line bg-app-bg/85 backdrop-blur-md">
+        <div className="page flex h-14 items-center gap-2.5">
+          <Link href={isDemo ? "/" : "/sites"} aria-label={isDemo ? "Pehchaan home" : "My websites"} title={isDemo ? undefined : "My websites"} className="grid size-7 shrink-0 place-items-center rounded-lg bg-[image:var(--app-gradient)] text-sm font-bold text-white" data-agent="dash.mySites">
+            प
+          </Link>
+          <span aria-hidden className="text-lg text-line-strong">/</span>
+          <p className="min-w-0 truncate font-semibold" data-agent="dash.shopName">{profile.name}</p>
+          {isDemo && <span className="badge badge-brand shrink-0">Demo</span>}
+          <a href={siteUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm ml-auto shrink-0" data-agent="dash.viewSite">
             <span className="hidden sm:inline">{t.viewSite} </span><span className="sm:hidden">{t.tabs.website} </span>↗
           </a>
         </div>
-        <nav role="tablist" className="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-3 pb-2">
+        <nav role="tablist" className="page flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((k) => (
             <button
               key={k}
@@ -85,7 +87,7 @@ export function Dashboard({
               aria-selected={tab === k}
               onClick={() => setTab(k)}
               data-agent={`dash.tab.${k}`}
-              className={`shrink-0 rounded-full px-4 py-2 font-semibold transition ${tab === k ? "bg-brand text-white" : "text-app-muted hover:bg-line/50"}`}
+              className={`relative h-10 shrink-0 rounded-md px-3 text-[0.9375rem] font-medium transition after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full ${tab === k ? "text-app-ink after:bg-brand" : "text-app-muted hover:bg-black/[0.04] hover:text-app-ink after:bg-transparent"}`}
             >
               {t.tabs[k]}
             </button>
@@ -94,38 +96,40 @@ export function Dashboard({
       </header>
 
       {toast && (
-        <p role="status" className={`fixed left-1/2 top-28 z-40 -translate-x-1/2 rounded-full px-5 py-2.5 font-semibold shadow-lg ${toast.ok ? "bg-green-700 text-white" : "bg-red-700 text-white"}`}>
+        <p role="status" className={`fixed left-1/2 top-28 z-40 -translate-x-1/2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-[var(--shadow-md)] ${toast.ok ? "bg-app-ink" : "bg-[#c81e3a]"}`}>
           {toast.ok ? "✓ " : ""}
           {toast.text}
         </p>
       )}
 
-      <main key={version} className="mx-auto w-full max-w-3xl flex-1 px-5 py-6">
+      <main key={version} className="page flex-1 py-8 sm:py-10">
         {tab === "home" && (
           <div className="space-y-6">
             <div>
-              <h1 className="text-3xl font-semibold">{t.greeting(profile.showOwnerName === false ? "" : (profile.ownerName ?? "").split(" ")[0])}</h1>
-              <p className="mt-2 text-lg text-app-muted">{t.homeHint}</p>
+              <h1 className="text-3xl font-semibold tracking-tight">{t.greeting(profile.showOwnerName === false ? "" : (profile.ownerName ?? "").split(" ")[0])}</h1>
+              <p className="mt-1.5 text-lg text-app-muted">{t.homeHint}</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-3xl border-2 border-line bg-card p-5">
-                <p className="text-3xl font-semibold">{stats.newEnquiries}</p>
-                <p className="mt-1 text-app-muted">{t.stats.enquiries(stats.newEnquiries)}</p>
+              <div className="card card-pad">
+                <span className="icon-tile">💬</span>
+                <p className="mt-4 text-3xl font-semibold tracking-tight">{stats.newEnquiries}</p>
+                <p className="mt-1 text-sm text-app-muted">{t.stats.enquiries(stats.newEnquiries)}</p>
               </div>
-              <div className="rounded-3xl border-2 border-line bg-card p-5">
-                <p className="text-3xl font-semibold">{rupees(stats.unpaidTotal)}</p>
-                <p className="mt-1 text-app-muted">
+              <div className="card card-pad">
+                <span className="icon-tile bg-[#fff4dc] text-accent-amber">₹</span>
+                <p className="mt-4 text-3xl font-semibold tracking-tight">{rupees(stats.unpaidTotal)}</p>
+                <p className="mt-1 text-sm text-app-muted">
                   {t.stats.unpaid(stats.unpaidCount, rupees(stats.unpaidTotal))}
-                  {stats.overdueCount > 0 && <span className="ml-1 font-semibold text-red-700">· {t.stats.overdue(stats.overdueCount)}</span>}
+                  {stats.overdueCount > 0 && <span className="badge badge-red ml-1.5">· {t.stats.overdue(stats.overdueCount)}</span>}
                 </p>
               </div>
             </div>
             <section>
-              <h2 className="text-lg font-semibold">{t.tryTitle}</h2>
+              <h2 className="font-semibold">{t.tryTitle}</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {t.tryExamples(example.item, example.price).map((ex) => (
                   <li key={ex}>
-                    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("copilot:ask", { detail: ex }))} className="rounded-full border-2 border-line bg-card px-4 py-2 text-left hover:border-brand">
+                    <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("copilot:ask", { detail: ex }))} className="chip">
                       “{ex}”
                     </button>
                   </li>
@@ -141,7 +145,7 @@ export function Dashboard({
                     await resetDemoShop(id);
                     router.refresh();
                   }}
-                  className="font-medium underline underline-offset-4 hover:text-brand"
+                  className="font-medium text-app-ink underline underline-offset-4 hover:text-brand"
                   data-agent="dash.resetDemo"
                 >
                   reset it

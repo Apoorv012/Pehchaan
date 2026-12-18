@@ -38,14 +38,14 @@ export function HoursPicker({
   return (
     <div className="space-y-4" data-agent={agent}>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setAll(first.open ?? "10:00", first.close ?? "20:00", false)} className="rounded-full border-2 border-line bg-card px-4 py-2 font-medium hover:border-brand">
+        <button type="button" onClick={() => setAll(first.open ?? "10:00", first.close ?? "20:00", false)} className="btn btn-secondary btn-sm">
           {t.sameEveryDay}
         </button>
-        <button type="button" onClick={() => setAll(first.open ?? "10:00", first.close ?? "20:00", true)} className="rounded-full border-2 border-line bg-card px-4 py-2 font-medium hover:border-brand">
+        <button type="button" onClick={() => setAll(first.open ?? "10:00", first.close ?? "20:00", true)} className="btn btn-secondary btn-sm">
           {t.closedSunday}
         </button>
       </div>
-      <ul className="divide-y divide-line rounded-2xl border-2 border-line bg-card">
+      <ul className="card divide-y divide-line">
         {DAYS.map((d) => {
           const h = hours[d];
           return (
@@ -54,7 +54,7 @@ export function HoursPicker({
               <button
                 type="button"
                 onClick={() => update(d, h.closed ? { closed: false, open: h.open ?? first.open, close: h.close ?? first.close } : { closed: true })}
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${h.closed ? "bg-line text-app-muted" : "bg-brand/10 text-brand"}`}
+                className={`badge !h-7 !px-2.5 !text-sm ${h.closed ? "" : "badge-brand"}`}
                 aria-pressed={!h.closed}
                 data-agent={`${agent}.${d}.toggle`}
               >
@@ -72,7 +72,7 @@ export function HoursPicker({
           );
         })}
       </ul>
-      <button type="button" disabled={disabled} onClick={() => onSave(hours)} className="w-full rounded-full bg-brand px-6 py-3.5 text-lg font-semibold text-white disabled:opacity-60" data-agent={`${agent}.save`}>
+      <button type="button" disabled={disabled} onClick={() => onSave(hours)} className="btn btn-primary btn-lg btn-block" data-agent={`${agent}.save`}>
         {saveLabel ?? t.save}
       </button>
     </div>
@@ -99,7 +99,7 @@ const SLOTS = Array.from({ length: 48 }, (_, i) => (i + 10) % 48).map((i) => `${
 function TimeSelect({ lang, value, onChange, label, agent }: { lang: Lang; value: string; onChange: (v: string) => void; label: string; agent?: string }) {
   const options = value && !SLOTS.includes(value) ? [value, ...SLOTS] : SLOTS;
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} data-agent={agent} className="rounded-lg border border-line bg-card px-2 py-1.5 text-base text-app-ink">
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} data-agent={agent} className="input !h-9 !w-auto !px-2 text-[0.9375rem]">
       {options.map((v) => (
         <option key={v} value={v}>
           {timeLabel(v, lang)}

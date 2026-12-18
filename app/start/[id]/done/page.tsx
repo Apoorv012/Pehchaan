@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import QRCode from "qrcode";
 import { Suspense } from "react";
 import { ShareLink } from "@/components/onboarding/done/ShareLink";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { loadStep } from "@/lib/data/onboarding";
 import { strings } from "@/lib/i18n";
 
@@ -29,33 +30,36 @@ async function Done({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex min-h-screen flex-col" lang={lang}>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-2xl items-center px-5 py-4">
-          <Link href="/" className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">
-            Pehchaan
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-8 px-5 py-10">
+      <AppHeader wide={false} />
+      <main className="page flex-1 space-y-6 py-12">
         <div className="text-center">
           <p aria-hidden className="text-5xl">🎉</p>
-          <h1 className="mt-4 text-3xl font-semibold leading-tight">{t.title}</h1>
+          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight">{t.title}</h1>
           <p className="mt-2 text-lg text-app-muted">{t.subtitle}</p>
         </div>
 
         <ShareLink url={url} name={name} lang={lang} />
 
-        <Link href={`/dashboard/${id}`} className="block rounded-3xl border-2 border-brand bg-brand/5 p-5 text-center hover:bg-brand/10" data-agent="done.dashboard">
-          <span className="text-lg font-semibold text-brand">{t.dashboard} →</span>
-          <span className="mt-1 block text-app-muted">{t.dashboardHint}</span>
+        <Link href={`/dashboard/${id}`} className="card card-pad card-link flex items-center gap-4 !border-brand/40 bg-brand-soft hover:!border-brand" data-agent="done.dashboard">
+          <span className="icon-tile bg-card">📊</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-brand">{t.dashboard}</span>
+            <span className="mt-0.5 block text-sm text-app-muted">{t.dashboardHint}</span>
+          </span>
+          <span aria-hidden className="text-brand">→</span>
         </Link>
+        <p className="text-center">
+          <Link href="/sites" className="text-sm text-app-muted underline underline-offset-4 hover:text-app-ink" data-agent="done.mySites">
+            {t.allSites}
+          </Link>
+        </p>
 
-        <section className="flex flex-col items-center gap-5 rounded-3xl border-2 border-line bg-card p-6 text-center sm:flex-row sm:text-left" data-agent="done.qr">
-          <div className="w-44 shrink-0 overflow-hidden rounded-2xl border border-line bg-white p-2" dangerouslySetInnerHTML={{ __html: svg }} />
+        <section className="card card-pad flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left" data-agent="done.qr">
+          <div className="w-40 shrink-0 overflow-hidden rounded-lg border border-line bg-white p-2" dangerouslySetInnerHTML={{ __html: svg }} />
           <div>
-            <h2 className="text-xl font-semibold">{t.qrTitle}</h2>
+            <h2 className="text-lg font-semibold">{t.qrTitle}</h2>
             <p className="mt-1 text-app-muted">{t.qrHint}</p>
-            <a href={png} download={`${biz.slug}-qr.png`} className="mt-4 inline-block rounded-full border-2 border-line px-5 py-2.5 font-semibold hover:border-brand" data-agent="done.downloadQr">
+            <a href={png} download={`${biz.slug}-qr.png`} className="btn btn-secondary mt-4" data-agent="done.downloadQr">
               ⬇ {t.downloadQr}
             </a>
           </div>

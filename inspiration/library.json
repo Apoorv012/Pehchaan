@@ -680,6 +680,133 @@
           "editorial"
         ]
       }
+    },
+    {
+      "id": "shot-clean-booking",
+      "url": "",
+      "host": "design shot",
+      "categories": [
+        "services",
+        "clinic",
+        "coaching"
+      ],
+      "image": "/inspiration/shot-clean-booking.jpg",
+      "traits": {
+        "palette": [
+          "#F4F6F9",
+          "#FFFFFF",
+          "#111625",
+          "#3366FF",
+          "#FF5722"
+        ],
+        "lightOrDark": "light",
+        "headingMood": "sans",
+        "shapes": "soft",
+        "density": "balanced",
+        "ornament": "subtle",
+        "colourMood": "cool",
+        "vibeWords": [
+          "modern",
+          "clean",
+          "professional",
+          "efficient"
+        ]
+      }
+    },
+    {
+      "id": "shot-dark-retreat",
+      "url": "",
+      "host": "design shot",
+      "categories": [
+        "salon",
+        "coaching",
+        "services"
+      ],
+      "image": "/inspiration/shot-dark-retreat.jpg",
+      "traits": {
+        "palette": [
+          "#0B1317",
+          "#131F24",
+          "#FFFFFF",
+          "#3DA17A"
+        ],
+        "lightOrDark": "dark",
+        "headingMood": "sans",
+        "shapes": "soft",
+        "density": "balanced",
+        "ornament": "subtle",
+        "colourMood": "cool",
+        "vibeWords": [
+          "modern",
+          "serene",
+          "sleek",
+          "professional"
+        ]
+      }
+    },
+    {
+      "id": "shot-colour-cards",
+      "url": "",
+      "host": "design shot",
+      "categories": [
+        "services",
+        "coaching",
+        "other"
+      ],
+      "image": "/inspiration/shot-colour-cards.jpg",
+      "traits": {
+        "palette": [
+          "#F8F9FA",
+          "#121124",
+          "#591C3D",
+          "#EFB3CB",
+          "#3D43B4",
+          "#76E5B4"
+        ],
+        "lightOrDark": "light",
+        "headingMood": "sans",
+        "shapes": "round",
+        "density": "balanced",
+        "ornament": "none",
+        "colourMood": "vibrant",
+        "vibeWords": [
+          "modern",
+          "clean",
+          "playful",
+          "bold"
+        ]
+      }
+    },
+    {
+      "id": "shot-friendly-hero",
+      "url": "",
+      "host": "design shot",
+      "categories": [
+        "services",
+        "clinic",
+        "other"
+      ],
+      "image": "/inspiration/shot-friendly-hero.jpg",
+      "traits": {
+        "palette": [
+          "#F7F7F8",
+          "#0B132B",
+          "#5A67D8",
+          "#319795"
+        ],
+        "lightOrDark": "light",
+        "headingMood": "sans",
+        "shapes": "soft",
+        "density": "balanced",
+        "ornament": "subtle",
+        "colourMood": "cool",
+        "vibeWords": [
+          "modern",
+          "clean",
+          "approachable",
+          "professional"
+        ]
+      }
     }
   ]
 }

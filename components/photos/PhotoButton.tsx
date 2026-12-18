@@ -60,7 +60,7 @@ export function PhotoButton({
     />
   );
   const error = state === "failed" && (
-    <span role="alert" className="mt-1 block text-sm font-medium text-red-700">
+    <span role="alert" className="mt-1 block text-sm font-medium text-[#c81e3a]">
       {t.failed}
     </span>
   );
@@ -76,7 +76,7 @@ export function PhotoButton({
           aria-label={`${has ? t.change : t.add}${label ? `: ${label}` : ""}`}
           title={has ? t.change : t.add}
           data-agent={agent}
-          className={`grid h-12 w-12 place-items-center overflow-hidden rounded-xl border-2 text-xl ${has ? "border-line" : "border-dashed border-line text-app-muted hover:border-brand hover:text-brand"} ${busy ? "animate-pulse" : ""}`}
+          className={`grid h-11 w-11 place-items-center overflow-hidden rounded-lg border text-lg ${has ? "border-line" : "border-dashed border-line text-app-muted hover:border-brand hover:text-brand"} ${busy ? "animate-pulse" : ""}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {has && src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <span aria-hidden>📷</span>}
@@ -109,16 +109,16 @@ export function PhotoButton({
           onClick={open}
           disabled={busy}
           data-agent={agent}
-          className={`relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 ${has ? "border-line" : "border-dashed border-line hover:border-brand"} ${busy ? "animate-pulse" : ""}`}
+          className={`relative block aspect-[4/3] w-full overflow-hidden rounded-lg border ${has ? "border-line" : "border-dashed border-line hover:border-brand"} ${busy ? "animate-pulse" : ""}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {has && src ? <img src={src} alt={label ?? ""} className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-4xl text-app-muted" aria-hidden>📷</span>}
-          <span className="absolute inset-x-2 bottom-2 rounded-full bg-black/60 px-3 py-1.5 text-center text-sm font-semibold text-white">{busy ? t.uploading : has ? t.change : t.add}</span>
+          <span className="absolute inset-x-2 bottom-2 rounded-md bg-black/65 px-3 py-1.5 text-center text-sm font-medium text-white backdrop-blur-sm">{busy ? t.uploading : has ? t.change : t.add}</span>
         </button>
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm font-medium">{label}</p>
           {has && !busy && (
-            <button type="button" onClick={() => void onPhoto(null)} className="shrink-0 text-sm text-app-muted underline underline-offset-4 hover:text-red-700">
+            <button type="button" onClick={() => void onPhoto(null)} className="shrink-0 text-sm text-app-muted underline underline-offset-4 hover:text-[#c81e3a]">
               {t.remove}
             </button>
           )}

@@ -1,5 +1,7 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
+import { requireAccount } from "@/lib/auth/session";
 import { Types } from "mongoose";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db/mongo";
@@ -9,12 +11,13 @@ import { parseBasics, type BasicsField } from "@/lib/onboarding/basics";
 import { advance, stepPath } from "@/lib/onboarding/steps";
 import { emptyProfile } from "@/lib/profile/schema";
 
-/** "Start": create a draft business in the chosen language and go to Basics. */
+/** "Start": create a draft business for the logged-in owner, in the chosen language, and go to Basics. */
 export async function startOnboarding(formData: FormData) {
+  const owner = await requireAccount("/start");
   const lang = formData.get("lang") === "hi" ? "hi" : "en";
   await db();
   const _id = new Types.ObjectId();
-  await Business.create({ _id, slug: `draft-${_id}`, status: "basics", profile: emptyProfile(lang) });
+  await Business.create({ _id, owner, slug: `draft-${_id}`, status: "basics", profile: emptyProfile(lang) });
   redirect(stepPath(String(_id), "basics"));
 }
 
@@ -22,6 +25,7 @@ export type BasicsState = { errors?: Partial<Record<BasicsField, true>>; values?
 
 /** Save the typed facts. Returns field errors, or redirects to the next step. */
 export async function saveBasics(id: string, _prev: BasicsState, formData: FormData): Promise<BasicsState> {
+  await assertCanEdit(id);
   const values = Object.fromEntries([...formData.entries()].filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, String(v)]));
   const result = parseBasics(values);
   if (!result.ok) return { errors: result.errors, values };

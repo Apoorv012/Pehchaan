@@ -1,5 +1,6 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
 import { z } from "zod";
 import { PHOTO_URL } from "@/lib/photos";
 import { describeAll, apply, ActionSchema, nextOfferingId, type Action } from "@/lib/copilot/actions";
@@ -36,6 +37,7 @@ const DetailsSchema = z.object({
 export type Details = z.infer<typeof DetailsSchema>;
 
 export async function saveDetails(id: string, input: Details): Promise<SaveResult> {
+  await assertCanEdit(id);
   const parsed = DetailsSchema.safeParse(input);
   const errors: Record<string, string> = {};
   if (!parsed.success) for (const i of parsed.error.issues) errors[String(i.path[0])] = "required";
@@ -66,6 +68,7 @@ export async function saveDetails(id: string, input: Details): Promise<SaveResul
 
 /** Keeps each item's id (copy on the site points at it: {{price:o3}}), gives new rows fresh ids, drops blank rows. */
 export async function saveOfferings(id: string, rows: Offering[]): Promise<SaveResult> {
+  await assertCanEdit(id);
   const list = z.array(OfferingSchema).max(150).safeParse(rows.filter((r) => r.name.trim()));
   if (!list.success) return { ok: false, errors: { list: "invalid" } };
   const out: Offering[] = [];
@@ -82,6 +85,7 @@ export async function saveOfferings(id: string, rows: Offering[]): Promise<SaveR
 }
 
 export async function saveHours(id: string, hours: unknown): Promise<SaveResult> {
+  await assertCanEdit(id);
   const parsed = HoursSchema.safeParse(hours);
   if (!parsed.success) return { ok: false, errors: { hours: "invalid" } };
   await db();
@@ -90,6 +94,7 @@ export async function saveHours(id: string, hours: unknown): Promise<SaveResult>
 }
 
 export async function setSectionVisible(id: string, section: (typeof TOGGLE_SECTIONS)[number], show: boolean): Promise<SaveResult> {
+  await assertCanEdit(id);
   if (!TOGGLE_SECTIONS.includes(section)) return { ok: false, errors: { section: "invalid" } };
   const biz = await load(id);
   if (!biz?.site) return { ok: false, errors: { site: "missing" } };
@@ -106,6 +111,7 @@ export type CopilotPlan = CopilotReply & { confirm?: string; logId?: string };
 
 /** What did the owner ask for? Returns a checked action and the sentence to confirm it, or an answer. */
 export async function askCopilot(id: string, utterance: string): Promise<CopilotPlan> {
+  await assertCanEdit(id);
   const biz = await load(id);
   if (!biz) return { kind: "unsupported", reply: "Business not found" };
   const lang = biz.profile.language;
@@ -122,11 +128,15 @@ export async function askCopilot(id: string, utterance: string): Promise<Copilot
 
 export async function logOutcome(logId: string, outcome: "done" | "cancelled" | "failed"): Promise<void> {
   await db();
+  const log = await CopilotLog.findById(logId, { businessId: 1 }).lean();
+  if (!log?.businessId) return;
+  await assertCanEdit(String(log.businessId));
   await CopilotLog.updateOne({ _id: logId }, { $set: { outcome } });
 }
 
 /** If the page can't be driven (element missing, tab closed mid-way), make the same change directly. */
 export async function applyAction(id: string, action: Action): Promise<SaveResult> {
+  await assertCanEdit(id);
   const parsed = ActionSchema.safeParse(action);
   if (!parsed.success) return { ok: false, errors: { action: "invalid" } };
   const biz = await load(id);
@@ -138,6 +148,7 @@ export async function applyAction(id: string, action: Action): Promise<SaveResul
 
 /** Demo shop only: put the seeded data back, so every walkthrough starts the same. */
 export async function resetDemoShop(id: string): Promise<SaveResult> {
+  await assertCanEdit(id);
   const biz = await load(id);
   if (!biz?.isDemo) return { ok: false, errors: { demo: "not-demo" } };
   const { resetDemo } = await import("@/lib/db/seed");

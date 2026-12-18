@@ -1,5 +1,6 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
 import { z } from "zod";
 import { db } from "@/lib/db/mongo";
 import { Business } from "@/lib/db/models";
@@ -14,6 +15,7 @@ const MAX_SHOP_PHOTOS = 12;
  * Setting a slot past the end fills the gap with "" (an empty slot shows the placeholder).
  */
 export async function setShopPhoto(id: string, slot: number, url: string | null): Promise<{ ok: boolean; photos?: string[] }> {
+  await assertCanEdit(id);
   if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_SHOP_PHOTOS || !Url.safeParse(url).success) return { ok: false };
   await db();
   const biz = await Business.findById(id, { "profile.photos": 1 }).lean<{ profile: Pick<BusinessProfile, "photos"> }>();
@@ -28,6 +30,7 @@ export async function setShopPhoto(id: string, slot: number, url: string | null)
 
 /** Set or clear one item's photo, straight away (from the site preview or the menu). */
 export async function setItemPhoto(id: string, itemId: string, url: string | null): Promise<{ ok: boolean }> {
+  await assertCanEdit(id);
   if (!/^o\d+$/.test(itemId) || !Url.safeParse(url).success) return { ok: false };
   await db();
   const res = await Business.updateOne(

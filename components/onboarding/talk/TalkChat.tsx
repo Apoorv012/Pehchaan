@@ -118,8 +118,8 @@ export function TalkChat({ id, lang, initial, serverVoice }: { id: string; lang:
         {state.turns.map((turn, i) => (
           <li key={i} className={`flex ${turn.role === "owner" ? "justify-end" : "justify-start"}`}>
             <p
-              className={`max-w-[85%] whitespace-pre-line rounded-3xl px-5 py-3 text-lg leading-snug ${
-                turn.role === "owner" ? "rounded-br-md bg-brand text-white" : "rounded-bl-md border border-line bg-card"
+              className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-[1.0625rem] leading-relaxed ${
+                turn.role === "owner" ? "rounded-br-sm bg-brand text-white" : "rounded-bl-sm border border-line bg-card"
               } ${turn.role === "owner" && turn.skipped ? "opacity-60" : ""}`}
             >
               {turn.role === "owner" && turn.mode === "voice" && <span aria-hidden className="mr-1.5">🎤</span>}
@@ -129,7 +129,7 @@ export function TalkChat({ id, lang, initial, serverVoice }: { id: string; lang:
         ))}
         {pending && outgoing && (
           <li className="flex justify-end">
-            <p className="max-w-[85%] whitespace-pre-line rounded-3xl rounded-br-md bg-brand px-5 py-3 text-lg leading-snug text-white">
+            <p className="max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-sm bg-brand px-4 py-2.5 text-[1.0625rem] leading-relaxed text-white">
               {outgoing.mode === "voice" && <span aria-hidden className="mr-1.5">🎤</span>}
               {outgoing.text}
             </p>
@@ -137,9 +137,9 @@ export function TalkChat({ id, lang, initial, serverVoice }: { id: string; lang:
         )}
         {pending && (
           <li className="flex justify-start">
-            <p role="status" aria-label={t.thinking} className="flex items-center gap-1.5 rounded-3xl rounded-bl-md border border-line bg-card px-5 py-4">
+            <p role="status" aria-label={t.thinking} className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-line bg-card px-4 py-3.5">
               {[0, 150, 300].map((d) => (
-                <span key={d} className="h-2.5 w-2.5 animate-bounce rounded-full bg-app-muted/60" style={{ animationDelay: `${d}ms` }} />
+                <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-app-subtle" style={{ animationDelay: `${d}ms` }} />
               ))}
             </p>
           </li>
@@ -147,7 +147,7 @@ export function TalkChat({ id, lang, initial, serverVoice }: { id: string; lang:
       </ol>
 
       {error && (
-        <p role="alert" className="text-center font-medium text-red-700">
+        <p role="alert" className="text-center text-sm font-medium text-[#c81e3a]">
           {t.error}
         </p>
       )}
@@ -217,8 +217,8 @@ function Composer({
   const toggle = (o: string) => setPicked((p) => (single ? [o] : p.includes(o) ? p.filter((x) => x !== o) : [...p, o]));
 
   return (
-    <div className="sticky bottom-0 -mx-5 space-y-4 border-t border-line bg-app-bg/95 px-5 py-4 backdrop-blur">
-      <div role="tablist" aria-label="Answer mode" className="flex gap-1 rounded-full bg-line/60 p-1">
+    <div className="sticky bottom-0 -mx-5 space-y-4 border-t border-line bg-app-bg/90 px-5 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
+      <div role="tablist" aria-label="Answer mode" className="flex gap-1 rounded-lg border border-line bg-[#f1f1f4] p-1">
         {(["voice", "chat", "tap"] as const).map((m) => (
           <button
             key={m}
@@ -228,7 +228,7 @@ function Composer({
             title={m === "voice" && !canSpeak ? t.voice.unsupported : undefined}
             onClick={() => setMode(m)}
             data-agent={`talk.mode.${m}`}
-            className={`flex-1 rounded-full px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${mode === m ? "bg-card shadow-sm" : "text-app-muted"}`}
+            className={`flex h-8 flex-1 items-center justify-center rounded-md px-3 text-sm font-medium transition disabled:opacity-40 ${mode === m ? "bg-card text-app-ink shadow-[var(--shadow-xs)]" : "text-app-muted hover:text-app-ink"}`}
           >
             {m === "voice" ? "🎤 " : m === "chat" ? "⌨️ " : "👆 "}
             {t.modes[m]}
@@ -248,7 +248,7 @@ function Composer({
                   type="button"
                   aria-pressed={picked.includes(o)}
                   onClick={() => toggle(o)}
-                  className={`rounded-full border-2 px-4 py-2 text-base font-medium transition ${picked.includes(o) ? "border-brand bg-brand text-white" : "border-line bg-card hover:border-brand"}`}
+                  className={`chip ${picked.includes(o) ? "is-on" : ""}`}
                 >
                   {o}
                 </button>
@@ -276,20 +276,20 @@ function Composer({
                 placeholder={question.kind === "year" ? t.yearPlaceholder : t.typeHere}
                 aria-label={t.typeHere}
                 data-agent="talk.input"
-                className="min-w-0 flex-1 rounded-full border-2 border-line bg-card px-5 py-3 text-lg outline-none focus:border-brand"
+                className="input min-w-0 flex-1"
               />
-              <button type="submit" disabled={pending || (!text.trim() && !picked.length)} className="rounded-full bg-brand px-6 font-semibold text-white disabled:opacity-50" data-agent="talk.send">
+              <button type="submit" disabled={pending || (!text.trim() && !picked.length)} className="btn btn-primary !h-11" data-agent="talk.send">
                 {t.send}
               </button>
             </form>
           )}
 
           <div className="flex items-center justify-between">
-            <button type="button" onClick={() => onSend({ skip: true })} disabled={pending} className="px-2 py-1 font-medium text-app-muted underline underline-offset-4" data-agent="talk.skip">
+            <button type="button" onClick={() => onSend({ skip: true })} disabled={pending} className="btn btn-ghost btn-sm" data-agent="talk.skip">
               {t.skip}
             </button>
             {options.length > 0 && (mode === "tap" || (mode === "voice" && picked.length > 0)) && (
-              <button type="button" disabled={pending || !picked.length} onClick={() => onSend({ values: picked })} className="rounded-full bg-brand px-6 py-2.5 font-semibold text-white disabled:opacity-50" data-agent="talk.done">
+              <button type="button" disabled={pending || !picked.length} onClick={() => onSend({ values: picked })} className="btn btn-primary" data-agent="talk.done">
                 {t.doneChoosing}
               </button>
             )}
@@ -324,7 +324,7 @@ function MicButton({
   return (
     <div className="flex flex-col items-center gap-3 py-2">
       <div className="relative grid place-items-center">
-        {listening && <span aria-hidden className="absolute inset-0 rounded-full bg-brand/25 transition-transform duration-100" style={{ transform: `scale(${1.1 + level * 0.6})` }} />}
+        {listening && <span aria-hidden className="absolute inset-0 rounded-full bg-brand/20 transition-transform duration-100" style={{ transform: `scale(${1.1 + level * 0.6})` }} />}
         <button
           type="button"
           onClick={onMic}
@@ -332,7 +332,7 @@ function MicButton({
           aria-pressed={listening}
           aria-label={label}
           data-agent="talk.mic"
-          className={`relative grid h-20 w-20 place-items-center rounded-full text-white shadow-lg transition disabled:opacity-60 ${listening ? "bg-red-600" : "bg-brand hover:scale-105"}`}
+          className={`relative grid h-16 w-16 place-items-center rounded-full text-white shadow-[0_8px_24px_-6px_rgba(85,70,255,0.55)] transition disabled:opacity-60 ${listening ? "bg-[#e5484d] shadow-none" : "bg-[image:var(--app-gradient)] hover:brightness-110"}`}
         >
           {listening ? (
             <span aria-hidden className="h-6 w-6 rounded-md bg-white" />
@@ -347,7 +347,7 @@ function MicButton({
         {label}
       </p>
       {error && (
-        <p role="alert" className="text-center text-red-700">
+        <p role="alert" className="text-center text-sm text-[#c81e3a]">
           {t[ERROR_KEY[error]]}
         </p>
       )}
@@ -362,7 +362,7 @@ function Understood({ lang, state, onRedo, onContinue, pending }: { lang: Lang; 
   const t = strings(lang).talk;
   const facts = new Map(understoodFacts(state.profile).map((f) => [f.slot, f.value]));
   return (
-    <section className="rounded-3xl border-2 border-brand/30 bg-card p-6" data-agent="talk.summary">
+    <section className="card card-pad" data-agent="talk.summary">
       <h2 className="text-2xl font-semibold">{t.understoodTitle}</h2>
       <p className="mt-1 text-app-muted">{t.understoodHint}</p>
       <dl className="mt-6 divide-y divide-line">
@@ -372,7 +372,7 @@ function Understood({ lang, state, onRedo, onContinue, pending }: { lang: Lang; 
             <div key={slot} className="flex items-start gap-4 py-3">
               <div className="min-w-0 flex-1">
                 <dt className="text-sm font-semibold uppercase tracking-wide text-app-muted">{t.labels[slot]}</dt>
-                <dd className={`mt-1 text-lg ${filled ? "" : "text-app-muted"}`}>
+                <dd className={`mt-0.5 ${filled ? "" : "text-app-muted"}`}>
                   {!filled
                     ? t.notGiven
                     : slot === "hours"
@@ -388,7 +388,7 @@ function Understood({ lang, state, onRedo, onContinue, pending }: { lang: Lang; 
                 type="button"
                 onClick={() => onRedo(slot)}
                 disabled={pending}
-                className={`shrink-0 rounded-full border-2 px-4 py-1.5 text-sm font-semibold ${!filled && REQUIRED_TALK.includes(slot) ? "border-brand text-brand" : "border-line"}`}
+                className={`btn btn-sm shrink-0 ${!filled && REQUIRED_TALK.includes(slot) ? "btn-soft" : "btn-secondary"}`}
                 data-agent={`talk.change.${slot}`}
               >
                 {filled ? t.change : t.add}
@@ -397,7 +397,7 @@ function Understood({ lang, state, onRedo, onContinue, pending }: { lang: Lang; 
           );
         })}
       </dl>
-      <button type="button" onClick={onContinue} disabled={pending} className="mt-6 w-full rounded-full bg-brand px-6 py-4 text-lg font-semibold text-white disabled:opacity-60" data-agent="talk.continue">
+      <button type="button" onClick={onContinue} disabled={pending} className="btn btn-primary btn-lg btn-block mt-6" data-agent="talk.continue">
         {t.continue}
       </button>
     </section>

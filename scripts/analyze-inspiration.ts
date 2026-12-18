@@ -8,7 +8,8 @@ import { join } from "node:path";
 
 process.loadEnvFile?.(".env.local");
 
-type Source = { id: string; url: string; categories: string[] };
+/** url is empty for design shots added as images (no live site to capture). */
+type Source = { id: string; url?: string; categories: string[] };
 const LIB = "inspiration/library.json";
 
 async function main() {
@@ -26,12 +27,12 @@ async function main() {
     }
     const prev = byId.get(s.id);
     if (prev && !force) {
-      items.push({ ...prev, url: s.url, categories: s.categories });
+      items.push({ ...prev, url: s.url ?? "", categories: s.categories });
       continue;
     }
     try {
       const traits = await analyseStyleImage({ mimeType: "image/jpeg", data: readFileSync(file).toString("base64") });
-      items.push({ id: s.id, url: s.url, host: new URL(s.url).hostname.replace(/^www\./, ""), categories: s.categories, image: `/inspiration/${s.id}.jpg`, traits });
+      items.push({ id: s.id, url: s.url ?? "", host: s.url ? new URL(s.url).hostname.replace(/^www\./, "") : "design shot", categories: s.categories, image: `/inspiration/${s.id}.jpg`, traits });
       console.log(`  ✓ ${s.id}: ${traits.lightOrDark}, ${traits.headingMood}, ${traits.colourMood}, ${traits.vibeWords.join("/")}`);
     } catch (e) {
       console.log(`  ✗ ${s.id}: ${(e as Error).message.slice(0, 160)}`);

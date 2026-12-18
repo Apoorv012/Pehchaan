@@ -47,7 +47,7 @@ export function BasicsForm({ id, lang, profile }: { id: string; lang: Lang; prof
                 <input type="radio" name="categoryKey" value={k} checked={category === k} onChange={() => setCategory(k)} className="peer sr-only" />
                 <span
                   data-agent={`basics.category.${k}`}
-                  className="flex min-h-16 w-full items-center gap-2.5 rounded-2xl border-2 border-line bg-card px-3.5 py-3 text-base transition peer-checked:border-brand peer-checked:bg-brand/5 peer-focus-visible:border-brand"
+                  className="card flex min-h-14 w-full items-center gap-2.5 px-3.5 py-3 text-[0.9375rem] font-medium transition hover:border-line-strong peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:border-brand"
                 >
                   <span aria-hidden className="text-xl">{CATEGORY_ICON[k]}</span>
                   <span className="leading-snug">{cats[k]}</span>
@@ -62,7 +62,7 @@ export function BasicsForm({ id, lang, profile }: { id: string; lang: Lang; prof
               </Field>
             </div>
           )}
-          {err.category && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{t.errors.category}</p>}
+          {err.category && <p role="alert" className="mt-1.5 text-sm font-medium text-[#c81e3a]">{t.errors.category}</p>}
         </fieldset>
 
         <div className="space-y-3">
@@ -98,12 +98,12 @@ export function BasicsForm({ id, lang, profile }: { id: string; lang: Lang; prof
         </div>
       </section>
 
-      <div className="sticky bottom-0 -mx-5 border-t border-line bg-app-bg/95 px-5 py-4 backdrop-blur">
+      <div className="sticky bottom-0 -mx-5 border-t border-line bg-app-bg/90 px-5 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
         <button
           type="submit"
           disabled={pending}
           data-agent="basics.submit"
-          className="w-full rounded-full bg-brand px-8 py-4 text-lg font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+          className="btn btn-primary btn-lg btn-block"
         >
           {pending ? strings(lang).common.saving : t.submit}
         </button>
@@ -125,7 +125,7 @@ function PhoneField({ name, agent, label, hint, lang, defaultValue, serverError 
   return (
     <Field label={label} hint={hint} error={message}>
       <span className="flex">
-        <span className="grid place-items-center rounded-l-2xl border-2 border-r-0 border-line bg-app-bg px-4 text-lg text-app-muted">+91</span>
+        <span className="grid place-items-center rounded-l-lg border border-r-0 border-line-strong bg-[#f7f7f9] px-3.5 text-app-muted">+91</span>
         <input
           name={name}
           data-agent={agent}
@@ -136,10 +136,10 @@ function PhoneField({ name, agent, label, hint, lang, defaultValue, serverError 
           onBlur={() => setTouched(true)}
           aria-invalid={!!message}
           placeholder={t.phonePlaceholder}
-          className={`${inputClass(!!message)} rounded-l-none`}
+          className={`${inputClass(!!message)} !rounded-l-none`}
         />
       </span>
-      {ok && <span className="mt-2 block text-sm font-medium text-green-700">✓ {ok}</span>}
+      {ok && <span className="mt-1.5 block text-sm font-medium text-accent-green">✓ {ok}</span>}
     </Field>
   );
 }

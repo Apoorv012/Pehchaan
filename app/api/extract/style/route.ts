@@ -1,3 +1,4 @@
+import { currentAccountId } from "@/lib/auth/session";
 import { withFallback } from "@/lib/ai/gemini";
 import { analyseStyleImage, analyseStyleLink, analyseStyleText, traitsFromKeywords } from "@/lib/style/analyse";
 
@@ -8,6 +9,8 @@ import { analyseStyleImage, analyseStyleLink, analyseStyleText, traitsFromKeywor
  *   kind=text  + text    (their own description; works without AI via keywords)
  */
 export async function POST(req: Request) {
+  // AI calls cost money: only for logged-in owners.
+  if (!(await currentAccountId())) return Response.json({ error: "login" }, { status: 401 });
   const form = await req.formData().catch(() => null);
   if (!form) return Response.json({ error: "Expected form data" }, { status: 400 });
   const kind = String(form.get("kind") ?? "");

@@ -23,6 +23,10 @@
     { "id": "unacademy", "url": "https://unacademy.com", "categories": ["coaching"] },
     { "id": "khanacademy", "url": "https://www.khanacademy.org", "categories": ["coaching"] },
     { "id": "mailchimp", "url": "https://mailchimp.com", "categories": ["services", "other"] },
-    { "id": "stripe-press", "url": "https://press.stripe.com", "categories": ["other", "coaching"] }
+    { "id": "stripe-press", "url": "https://press.stripe.com", "categories": ["other", "coaching"] },
+    { "id": "shot-clean-booking", "categories": ["services", "clinic", "coaching"] },
+    { "id": "shot-dark-retreat", "categories": ["salon", "coaching", "services"] },
+    { "id": "shot-colour-cards", "categories": ["services", "coaching", "other"] },
+    { "id": "shot-friendly-hero", "categories": ["services", "clinic", "other"] }
   ]
 }

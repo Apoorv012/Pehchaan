@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx scripts/seed.ts",
+    "claim": "tsx scripts/claim-sites.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "voice": "tsx --conditions=react-server scripts/generate-voice.ts",

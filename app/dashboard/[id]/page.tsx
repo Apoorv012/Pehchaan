@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Dashboard } from "@/components/dashboard/Dashboard";
+import { guardPage } from "@/lib/auth/owner";
 import { getDashboard } from "@/lib/data/dashboard";
 import { stepPath } from "@/lib/onboarding/steps";
 import { voiceEnabled } from "@/lib/voice/sarvam";
@@ -14,6 +15,7 @@ async function DashboardPage({ params }: { params: Promise<{ id: string }> }) {
   if (!data) notFound();
   const { biz, stats } = data;
   const bizId = String(biz._id);
+  await guardPage(bizId, biz.owner, biz.isDemo, `/dashboard/${id}`);
   if (biz.status !== "published") redirect(stepPath(bizId, biz.status));
   return (
     <Dashboard

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Version 3 · Bazaar Pop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#111;--yellow:#ffd93d;--pink:#ff5fa2;--blue:#2f5bff;--green:#2bd47d;--orange:#ff8a3d;--paper:#fffdf5;--line:3px solid #111;--shadow:6px 6px 0 #111}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:"Bricolage Grotesque","Baloo 2",system-ui,sans-serif;line-height:1.5}
+  [lang=hi]{font-family:"Baloo 2",sans-serif}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+  a{color:inherit;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border:var(--line);border-radius:14px;font-weight:800;font-size:18px;box-shadow:var(--shadow);transition:transform .1s,box-shadow .1s;background:#fff}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #111}
+  .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 #111}
+  .btn-pink{background:var(--pink)}
+  .btn-blue{background:var(--blue);color:#fff}
+  .tag{display:inline-block;padding:6px 14px;border:var(--line);border-radius:999px;font-weight:800;font-size:14px;background:#fff;box-shadow:3px 3px 0 #111}
+  .box{border:var(--line);border-radius:22px;box-shadow:var(--shadow);background:#fff}
+
+  nav.top{background:var(--ink);color:#fff}
+  .marquee{overflow:hidden;white-space:nowrap;padding:8px 0;font-weight:800;font-size:14px;background:var(--green);color:var(--ink);border-bottom:var(--line)}
+  .marquee span{display:inline-block;animation:mq 22s linear infinite;padding-right:40px}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  nav.top .wrap{display:flex;align-items:center;gap:26px;padding-top:16px;padding-bottom:16px}
+  .logo{font-weight:800;font-size:24px;display:flex;align-items:center;gap:10px}
+  .logo i{font-style:normal;background:var(--yellow);color:var(--ink);border:2px solid #fff;border-radius:10px;padding:0 8px;font-family:"Baloo 2";transform:rotate(-6deg)}
+  nav.top .links{display:flex;gap:24px;margin-left:auto;font-weight:700}
+  nav.top .btn{padding:9px 18px;font-size:15px;box-shadow:4px 4px 0 var(--pink);border-color:#fff;color:var(--ink);background:var(--yellow)}
+
+  .hero{background:var(--yellow);border-bottom:var(--line);padding:70px 0 90px;position:relative;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+  .hero h1{font-size:84px;line-height:.95;letter-spacing:-.04em;font-weight:800;margin:22px 0 16px}
+  .hero h1 .hl{background:var(--pink);border:var(--line);border-radius:16px;padding:0 14px;display:inline-block;transform:rotate(-2deg);box-shadow:var(--shadow)}
+  .hero .hi{font-size:30px;font-weight:800}
+  .hero p.sub{font-size:20px;font-weight:500;max-width:540px;margin:18px 0 34px}
+  .hero .ctas{display:flex;gap:16px;flex-wrap:wrap}
+  .sun{position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;background:repeating-conic-gradient(var(--orange) 0 10deg,transparent 10deg 20deg);opacity:.5}
+  .phone{position:relative;width:340px;justify-self:center;border:var(--line);border-radius:36px;background:#fff;padding:20px;box-shadow:12px 12px 0 #111;transform:rotate(3deg)}
+  .phone .ph-head{display:flex;justify-content:space-between;font-weight:800;padding-bottom:10px;border-bottom:var(--line);margin-bottom:12px}
+  .phone .ph-head span{background:var(--green);border:2px solid #111;border-radius:999px;padding:0 10px;font-size:13px}
+  .bub{border:2.5px solid #111;border-radius:16px;padding:10px 14px;font-weight:600;font-size:15px;margin-bottom:10px;max-width:88%}
+  .bub.a{margin-left:auto;background:var(--blue);color:#fff}
+  .bub.q{background:#fff}
+  .mic{display:grid;place-items:center;margin:14px auto 0;width:70px;height:70px;border-radius:50%;background:var(--pink);border:var(--line);box-shadow:4px 4px 0 #111;font-size:28px}
+  .stk{position:absolute;font-weight:800;border:var(--line);border-radius:14px;padding:8px 14px;box-shadow:4px 4px 0 #111}
+  .stk1{background:var(--green);left:-70px;top:40px;transform:rotate(-10deg)}
+  .stk2{background:#fff;right:-40px;bottom:70px;transform:rotate(8deg)}
+
+  section.block{padding:100px 0;border-bottom:var(--line)}
+  .head{margin-bottom:50px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+  .head h2{font-size:58px;line-height:1;letter-spacing:-.04em;font-weight:800;margin-top:14px}
+  .head p{font-size:19px;max-width:380px;font-weight:500}
+
+  .steps{background:var(--paper)}
+  .steps .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  .step{padding:30px;position:relative}
+  .step:nth-child(1){background:var(--pink)}.step:nth-child(2){background:var(--blue);color:#fff}.step:nth-child(3){background:var(--green)}
+  .step .n{position:absolute;top:-22px;left:24px;width:48px;height:48px;border:var(--line);border-radius:50%;background:var(--yellow);color:#111;display:grid;place-items:center;font-weight:800;font-size:22px}
+  .step .ic{font-size:44px;margin:10px 0 14px}
+  .step h3{font-size:32px;font-weight:800;letter-spacing:-.02em}
+  .step p{font-size:17px;font-weight:500}
+
+  .designs{background:var(--blue)}
+  .designs .head{color:#fff}
+  .designs .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  .mini{padding:12px}
+  .mini:nth-child(1){transform:rotate(-2deg)}.mini:nth-child(3){transform:rotate(2deg)}
+  .mini .shot{height:230px;border:var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+  .mini .shot b{font-size:26px;font-weight:800}
+  .mini .shot em{font-style:normal;align-self:flex-start;margin-top:8px;padding:6px 12px;border:2px solid #111;border-radius:10px;font-weight:800;font-size:13px;background:#fff;color:#111}
+  .mini .row{display:flex;justify-content:space-between;align-items:center;padding:14px 6px 4px;font-weight:800;font-size:18px}
+  .mini .row span{font-size:13px;border:2px solid #111;border-radius:999px;padding:3px 10px}
+  .mini.sel .row span{background:var(--green)}
+
+  .copilot{background:var(--paper)}
+  .copilot .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .copilot h2{font-size:58px;line-height:1;letter-spacing:-.04em;font-weight:800;margin:16px 0}
+  .copilot h2 u{text-decoration-color:var(--pink);text-decoration-thickness:8px;text-underline-offset:6px}
+  .copilot p{font-size:19px;font-weight:500}
+  .dash{padding:22px;background:#fff}
+  .dash .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .dash .top b{font-size:22px;font-weight:800}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .stat{border:var(--line);border-radius:16px;padding:12px}
+  .stat:nth-child(1){background:var(--yellow)}.stat:nth-child(2){background:var(--green)}.stat:nth-child(3){background:var(--pink)}
+  .stat small{font-weight:700;font-size:13px}
+  .stat b{display:block;font-size:32px;font-weight:800;line-height:1.1}
+  .item{display:flex;align-items:center;gap:12px;border:var(--line);border-radius:16px;padding:12px;background:#fff;box-shadow:4px 4px 0 var(--blue)}
+  .item s{margin-left:auto;font-weight:600}
+  .item b.p{background:var(--yellow);border:2px solid #111;border-radius:8px;padding:2px 8px}
+  .voice{margin-top:14px;border:var(--line);border-radius:16px;padding:12px 14px;background:var(--ink);color:#fff;font-weight:700;display:flex;gap:10px;align-items:center}
+  .voice i{font-style:normal;background:var(--pink);border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+
+  .start{background:var(--pink)}
+  .start .card{max-width:780px;margin:0 auto;padding:44px;background:#fff}
+  .dots{display:flex;gap:8px;margin-bottom:22px}
+  .dots i{width:30px;height:12px;border:2.5px solid #111;border-radius:9px}
+  .dots i.on{background:var(--yellow)}
+  .start h2{font-size:46px;line-height:1.02;font-weight:800;letter-spacing:-.03em}
+  .start .hi2{font-size:28px;font-weight:800;color:var(--blue)}
+  .start p{font-size:18px;font-weight:500;margin:12px 0 26px}
+  .langs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .lang{border:var(--line);border-radius:20px;padding:22px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);transition:.1s}
+  .lang:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #111}
+  .lang:nth-child(1){background:var(--yellow)}.lang:nth-child(2){background:var(--green)}
+  .lang b{font-size:32px;font-weight:800;display:block}
+  .lang small{font-weight:700}
+  .lang i{width:52px;height:52px;border:var(--line);border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:800}
+
+  footer.cta{background:var(--ink);color:#fff;padding:110px 0 130px;text-align:center}
+  footer.cta h2{font-size:76px;line-height:.95;letter-spacing:-.045em;font-weight:800;max-width:900px;margin:0 auto 20px}
+  footer.cta h2 span{color:var(--yellow)}
+  footer.cta p{font-size:20px;margin-bottom:34px;opacity:.85}
+  footer.cta .btn{background:var(--yellow);border-color:#fff;box-shadow:6px 6px 0 var(--pink)}
+  .fine{margin-top:60px;opacity:.6;font-size:14px}
+</style>
+</head>
+<body data-version="3" data-vname="Bazaar Pop">
+
+<nav class="top" data-part="Nav">
+  <div class="marquee"><span>🎙️ Talk in Hindi or English ★ 3 designs to choose from ★ Share on WhatsApp ★ Free to start ★ Ready in 10 minutes ★ 🎙️ Talk in Hindi or English ★ 3 designs to choose from ★ Share on WhatsApp ★ Free to start ★ Ready in 10 minutes ★ </span></div>
+  <div class="wrap">
+    <a class="logo" href="#"><i>प</i>Pehchaan</a>
+    <div class="links"><a href="#">How it works</a><a href="#">Examples</a><a href="#">My websites</a></div>
+    <a class="btn" href="#">Start free</a>
+  </div>
+</nav>
+
+<header class="hero" data-part="Hero">
+  <div class="sun"></div>
+  <div class="wrap">
+    <div>
+      <span class="tag">👋 For every dukaan in India</span>
+      <h1>Your shop's website. <span class="hl">Just talk!</span></h1>
+      <div class="hi" lang="hi">बस बोलिए, वेबसाइट हम बनाएँगे।</div>
+      <p class="sub">Answer a few questions in Hindi or English, by voice, chat or taps. Pick what you like from three designs. An assistant keeps it running with you.</p>
+      <div class="ctas"><a class="btn btn-pink" href="#">Start, it's free →</a><a class="btn" href="#">See a finished site</a></div>
+    </div>
+    <div class="phone">
+      <div class="stk stk1">🎙️ Voice!</div>
+      <div class="stk stk2">₹0 to start</div>
+      <div class="ph-head">Pehchaan <span>● on</span></div>
+      <div class="bub q">What's your shop called?</div>
+      <div class="bub a">Meera Sweets, near Johari Bazaar</div>
+      <div class="bub q" lang="hi">सबसे मशहूर मिठाई?</div>
+      <div class="bub a" lang="hi">काजू कतली और घेवर!</div>
+      <div class="mic">🎙</div>
+    </div>
+  </div>
+</header>
+
+<section class="block steps" data-part="Steps">
+  <div class="wrap">
+    <div class="head"><div><span class="tag">How it works</span><h2>Talk. Pick.<br />Share. Done.</h2></div><p>If you can send a voice note, you can make your website.</p></div>
+    <div class="grid">
+      <div class="box step"><span class="n">1</span><div class="ic">🎙️</div><h3>Talk</h3><p>Tell us about your shop like you'd tell a customer.</p></div>
+      <div class="box step"><span class="n">2</span><div class="ic">🎨</div><h3>Pick</h3><p>Three designs. Keep the parts you like from each.</p></div>
+      <div class="box step"><span class="n">3</span><div class="ic">📲</div><h3>Share</h3><p>Link, QR code for the counter, WhatsApp message.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block designs" data-part="Designs">
+  <div class="wrap">
+    <div class="head"><div><span class="tag">Choose</span><h2>Three looks.<br />Mix &amp; match.</h2></div><p>Like the top of one and the menu of another? Take both.</p></div>
+    <div class="grid">
+      <div class="box mini sel"><div class="shot" style="background:var(--pink)"><b>Meera Sweets</b><span>Pure ghee mithai since 1982</span><em>Order on WhatsApp</em></div><div class="row">Festive <span>✓ picked</span></div></div>
+      <div class="box mini"><div class="shot" style="background:#111;color:#fff"><b>MEERA</b><span>Sweets &amp; namkeen · Jaipur</span><em>Call now</em></div><div class="row">Classic <span>preview</span></div></div>
+      <div class="box mini"><div class="shot" style="background:var(--green)"><b>meera sweets</b><span>Fresh every morning</span><em>See menu</em></div><div class="row">Fresh <span>preview</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block copilot" data-part="Co-pilot">
+  <div class="wrap">
+    <div>
+      <span class="tag">Your assistant</span>
+      <h2>Say it. <u>It's done.</u></h2>
+      <p>“Make kaju katli ₹480.” The assistant finds it, changes it and shows you every click. No menus to dig through.</p>
+    </div>
+    <div class="box dash">
+      <div class="top"><b>Meera Sweets</b><span class="tag" style="background:var(--green)">● Live</span></div>
+      <div class="stats"><div class="stat"><small>Visits</small><b>312</b></div><div class="stat"><small>WhatsApp</small><b>41</b></div><div class="stat"><small>Calls</small><b>18</b></div></div>
+      <div class="item"><b>Kaju katli</b><small>/kg</small><s>₹440</s><b class="p">₹480</b></div>
+      <div class="voice"><i>🎙</i><span lang="hi">“काजू कतली ₹480 कर दो” · Done ✓</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block start" data-part="Start screen">
+  <div class="wrap">
+    <div class="box card">
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h2>Let's make your website</h2>
+      <div class="hi2" lang="hi">चलिए आपकी वेबसाइट बनाते हैं</div>
+      <p>I'll ask a few simple questions. You answer by talking, typing or tapping. About 10 minutes.</p>
+      <div class="langs">
+        <a class="lang" href="#"><span><b>English</b><small>Start →</small></span><i>→</i></a>
+        <a class="lang" href="#"><span><b lang="hi">हिन्दी</b><small lang="hi">शुरू करें →</small></span><i>→</i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="cta" data-part="Footer">
+  <div class="wrap">
+    <h2>Put your shop on the <span>map</span> today.</h2>
+    <p>Free to start. Ready before your chai gets cold.</p>
+    <a class="btn" href="#">Make my website →</a>
+    <div class="fine">Pehchaan · Made in India</div>
+  </div>
+</footer>
+
+<script src="lab.js"></script>
+</body>
+</html>

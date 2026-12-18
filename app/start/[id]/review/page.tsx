@@ -31,7 +31,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
     <StepShell lang={lang} step="review" title={t.title} subtitle={t.subtitle} wide>
       <div className="space-y-6">
         <Checklist items={biz.review.items} lang={lang} />
-        <div className="overflow-hidden rounded-3xl border-2 border-line">
+        <div className="overflow-hidden rounded-xl border border-line shadow-[var(--shadow-sm)]">
           <SiteRenderer doc={biz.draft} profile={biz.profile} />
         </div>
         <PublishBar id={id} lang={lang} backHref={stepPath(id, "choose")} />

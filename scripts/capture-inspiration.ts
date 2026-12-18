@@ -30,6 +30,7 @@ async function main() {
   let ok = 0;
   const failed: string[] = [];
   for (const s of sources) {
+    if (!s.url) continue; // a design shot added as an image: nothing to capture
     if (only && !only.includes(s.id)) continue;
     const file = join(OUT, `${s.id}.jpg`);
     if (existsSync(file) && !force) {

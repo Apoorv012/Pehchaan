@@ -62,7 +62,7 @@ function Swatches({ theme }: { theme: Theme }) {
   return (
     <span className="flex -space-x-1" aria-hidden>
       {[p.bg, p.primary, p.accent, p.text].map((c, i) => (
-        <span key={i} className="h-5 w-5 rounded-full border-2 border-white shadow-sm" style={{ background: c }} />
+        <span key={i} className="h-5 w-5 rounded-full border border-white shadow-sm" style={{ background: c }} />
       ))}
     </span>
   );
@@ -93,14 +93,14 @@ function Compare({ id, lang, profile, versions, meta, onPick }: { id: string; la
       {/* Phones: one design at a time */}
       <div className="mb-4 flex gap-2 md:hidden" role="tablist">
         {versions.map((_, i) => (
-          <button key={i} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`flex-1 rounded-full px-3 py-2 font-semibold ${tab === i ? "bg-brand text-white" : "bg-card"}`}>
+          <button key={i} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`flex h-9 flex-1 items-center justify-center rounded-md text-sm font-medium transition ${tab === i ? "bg-card text-app-ink shadow-[var(--shadow-xs)]" : "text-app-muted"}`}>
             {t.version(i + 1)}
           </button>
         ))}
       </div>
       <div className="grid gap-5 md:grid-cols-3">
         {versions.map((doc, i) => (
-          <article key={i} className={`flex-col overflow-hidden rounded-3xl border-2 border-line bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:shadow-xl ${tab === i ? "flex" : "hidden md:flex"}`} data-agent={`choose.version.${i + 1}`}>
+          <article key={i} className={`card flex-col overflow-hidden transition hover:border-line-strong hover:shadow-[var(--shadow-md)] ${tab === i ? "flex" : "hidden md:flex"}`} data-agent={`choose.version.${i + 1}`}>
             <header className="space-y-1.5 p-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xl font-semibold">{t.version(i + 1)}</h2>
@@ -109,7 +109,7 @@ function Compare({ id, lang, profile, versions, meta, onPick }: { id: string; la
               <p className="text-app-muted">{meta[i]?.label[lang] ?? doc.direction}</p>
               <p className="text-sm text-app-muted">
                 {doc.theme.name} · {FONT_LABELS[doc.theme.fonts.heading]}
-                {meta[i] && !meta[i].usedAi && <span className="ml-2 rounded-full bg-line px-2 py-0.5 text-xs">{t.template}</span>}
+                {meta[i] && !meta[i].usedAi && <span className="badge ml-2">{t.template}</span>}
               </p>
             </header>
             <div
@@ -124,7 +124,7 @@ function Compare({ id, lang, profile, versions, meta, onPick }: { id: string; la
               </Scaled>
             </div>
             <div className="p-4">
-              <button type="button" onClick={() => onPick(i)} className="w-full rounded-full bg-brand px-5 py-3 text-lg font-semibold text-white shadow-md transition hover:brightness-110" data-agent={`choose.start.${i + 1}`}>
+              <button type="button" onClick={() => onPick(i)} className="btn btn-primary btn-block" data-agent={`choose.start.${i + 1}`}>
                 {t.startHere}
               </button>
             </div>
@@ -183,19 +183,19 @@ function Customise({ id, lang, profile, versions, picks, onChange, onUndo, onCom
 
   return (
     <div className="pb-28">
-      <div className="sticky top-[73px] z-10 -mx-5 mb-4 flex flex-wrap items-center gap-2 border-b border-line bg-app-bg/95 px-5 py-3 backdrop-blur">
-        <button type="button" onClick={onCompare} className="rounded-full border-2 border-line px-4 py-2 font-medium" data-agent="choose.compare">
+      <div className="sticky top-[73px] z-10 -mx-5 mb-4 flex flex-wrap items-center gap-2 border-b border-line bg-app-bg/90 px-5 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <button type="button" onClick={onCompare} className="btn btn-secondary btn-sm" data-agent="choose.compare">
           ← {t.backToCompare}
         </button>
-        <button type="button" onClick={() => setDrawer("theme")} className="flex items-center gap-2 rounded-full border-2 border-line px-4 py-2 font-medium" data-agent="choose.theme">
+        <button type="button" onClick={() => setDrawer("theme")} className="btn btn-secondary btn-sm" data-agent="choose.theme">
           <Swatches theme={theme} /> {t.coloursFonts}
         </button>
-        <button type="button" onClick={onUndo} disabled={!onUndo} className="rounded-full border-2 border-line px-4 py-2 font-medium disabled:opacity-40" data-agent="choose.undo">
+        <button type="button" onClick={onUndo} disabled={!onUndo} className="btn btn-ghost btn-sm" data-agent="choose.undo">
           ↶ {t.undo}
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border-2 border-line">
+      <div className="overflow-hidden rounded-xl border border-line shadow-[var(--shadow-sm)]">
         <PhotoEditContext.Provider value={photoEdit}>
         <SiteTheme theme={theme}>
           {availableTypes(versions).map((type) => {
@@ -209,7 +209,7 @@ function Customise({ id, lang, profile, versions, picks, onChange, onUndo, onCom
                     <span>
                       {t.parts[type]} · {t.hidden}
                     </span>
-                    <button type="button" onClick={() => setSection(type, pick.from, pick.layout, false)} className="rounded-full border-2 border-line bg-card px-4 py-1.5 font-semibold text-app-ink">
+                    <button type="button" onClick={() => setSection(type, pick.from, pick.layout, false)} className="btn btn-secondary btn-sm">
                       {t.show}
                     </button>
                   </div>
@@ -225,11 +225,11 @@ function Customise({ id, lang, profile, versions, picks, onChange, onUndo, onCom
                       <SectionView section={section} profile={profile} theme={theme} />
                     </div>
                     <div className="absolute right-3 top-3 z-[5] flex gap-2">
-                      <button type="button" onClick={() => setDrawer(type)} className="rounded-full bg-brand px-5 py-2.5 font-semibold text-white shadow-lg ring-2 ring-white hover:brightness-110" data-agent={`choose.change.${type}`}>
+                      <button type="button" onClick={() => setDrawer(type)} className="btn btn-primary btn-sm shadow-[var(--shadow-md)] ring-2 ring-white font-[family-name:var(--font-geist-sans)]" data-agent={`choose.change.${type}`}>
                         ✎ {t.changeThis}
                       </button>
                       {type !== "hero" && type !== "footer" && (
-                        <button type="button" onClick={() => setSection(type, pick.from, pick.layout, true)} className="rounded-full bg-white/90 px-3 py-2 text-sm font-semibold text-black shadow-lg hover:bg-white" aria-label={t.hide} title={t.hide} data-agent={`choose.hide.${type}`}>
+                        <button type="button" onClick={() => setSection(type, pick.from, pick.layout, true)} className="btn btn-secondary btn-sm shadow-[var(--shadow-md)]" aria-label={t.hide} title={t.hide} data-agent={`choose.hide.${type}`}>
                           👁‍🗨
                         </button>
                       )}
@@ -243,9 +243,9 @@ function Customise({ id, lang, profile, versions, picks, onChange, onUndo, onCom
         </PhotoEditContext.Provider>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-app-bg/95 px-5 py-4 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-app-bg/90 px-5 py-4 backdrop-blur-md">
         <div className="mx-auto max-w-6xl">
-          <button type="button" onClick={onFinalise} disabled={saving} className="w-full rounded-full bg-brand px-6 py-4 text-lg font-semibold text-white disabled:opacity-60" data-agent="choose.finalise">
+          <button type="button" onClick={onFinalise} disabled={saving} className="btn btn-primary btn-lg btn-block" data-agent="choose.finalise">
             {saving ? t.saving : `${t.finalise} →`}
           </button>
         </div>
@@ -281,7 +281,7 @@ function Drawer({ title, closeLabel, onClose, children }: { title: string; close
       <div className="flex h-full w-full max-w-xl flex-col bg-app-bg shadow-2xl" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && onClose()}>
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <h2 className="text-xl font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} autoFocus className="rounded-full border-2 border-line px-4 py-1.5 font-semibold" data-agent="choose.drawer.close">
+          <button type="button" onClick={onClose} autoFocus className="btn btn-secondary btn-sm" data-agent="choose.drawer.close">
             {closeLabel}
           </button>
         </header>
@@ -326,12 +326,12 @@ function SectionOptions({
                     <button
                       type="button"
                       onClick={() => onPick(a.from, a.layout)}
-                      className={`block w-full overflow-hidden rounded-2xl border-4 text-left transition ${isCurrent ? "border-brand" : "border-line hover:border-brand/50"}`}
+                      className={`block w-full overflow-hidden rounded-xl border text-left transition ${isCurrent ? "border-brand ring-2 ring-brand" : "border-line hover:border-line-strong"}`}
                       data-agent={`choose.option.${type}.${a.from + 1}${a.layout}`}
                     >
                       <span className="flex items-center justify-between bg-card px-3 py-1.5 text-sm font-medium">
                         {t.layout(a.layout)}
-                        {isCurrent && <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">{t.current}</span>}
+                        {isCurrent && <span className="badge badge-brand">{t.current}</span>}
                       </span>
                       <span className="pointer-events-none block max-h-72 overflow-hidden">
                         <Scaled>
@@ -360,7 +360,7 @@ function ThemeOptions({ lang, versions, current, onPick }: { lang: Lang; version
         const th = v.theme;
         return (
           <li key={i}>
-            <button type="button" onClick={() => onPick(i)} className={`block w-full overflow-hidden rounded-2xl border-4 text-left ${current === i ? "border-brand" : "border-line hover:border-brand/50"}`} data-agent={`choose.theme.${i + 1}`}>
+            <button type="button" onClick={() => onPick(i)} className={`block w-full overflow-hidden rounded-xl border text-left transition ${current === i ? "border-brand ring-2 ring-brand" : "border-line hover:border-line-strong"}`} data-agent={`choose.theme.${i + 1}`}>
               <SiteTheme theme={th}>
                 <div className="p-5" style={{ background: "var(--bg)", color: "var(--text)" }}>
                   <p className="text-sm opacity-70">

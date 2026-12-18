@@ -66,12 +66,12 @@ export function LookPicker({ id, lang, library, siteLanguage, serverVoice }: { i
             aria-selected={door === d}
             onClick={() => setDoor(d)}
             data-agent={`look.door.${d}`}
-            className={`rounded-2xl border-2 p-4 text-left transition ${door === d ? "border-brand bg-brand/5" : "border-line bg-card hover:border-brand/60"}`}
+            className={`card p-4 text-left transition ${door === d ? "!border-brand bg-brand-soft" : "hover:border-line-strong"}`}
           >
             <span className="text-2xl" aria-hidden>
               {d === "options" ? "🖼️" : d === "examples" ? "📌" : "💬"}
             </span>
-            <span className="mt-2 block text-lg font-semibold">{t[d]}</span>
+            <span className="mt-2 block font-semibold">{t[d]}</span>
             <span className="mt-0.5 block text-sm text-app-muted">{t[`${d}Hint`]}</span>
           </button>
         ))}
@@ -91,11 +91,12 @@ export function LookPicker({ id, lang, library, siteLanguage, serverVoice }: { i
                       onClick={() => toggleLike(item.id)}
                       aria-pressed={on}
                       aria-label={`${t.like}: ${item.traits.vibeWords.join(", ")}`}
-                      className={`group relative block w-full overflow-hidden rounded-2xl border-4 text-left transition ${on ? "border-brand" : "border-transparent hover:border-brand/40"}`}
+                      className={`group relative block w-full overflow-hidden rounded-xl border text-left transition ${on ? "border-brand ring-2 ring-brand" : "border-line hover:border-line-strong hover:shadow-[var(--shadow-sm)]"}`}
                     >
+                      {/* Captured sites are tall pages (crop from the top); design shots are landscape mock-ups (show whole). */}
                       {/* eslint-disable-next-line @next/next/no-img-element -- local screenshots, fixed size */}
-                      <img src={item.image} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
-                      <span className={`absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full text-xl shadow ${on ? "bg-brand text-white" : "bg-white/90 text-app-muted"}`}>{on ? "♥" : "♡"}</span>
+                      <img src={item.image} alt="" loading="lazy" className={`aspect-[4/5] w-full ${item.url ? "object-cover object-top" : "bg-neutral-100 object-contain"}`} />
+                      <span className={`absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-lg shadow-[var(--shadow-sm)] ${on ? "bg-brand text-white" : "bg-white/95 text-app-muted"}`}>{on ? "♥" : "♡"}</span>
                       <span className="absolute inset-x-0 bottom-0 flex gap-1 bg-gradient-to-t from-black/70 to-transparent p-2 pt-6">
                         {item.traits.palette.slice(0, 5).map((c) => (
                           <span key={c} className="h-4 w-4 rounded-full border border-white/70" style={{ background: c }} />
@@ -108,7 +109,7 @@ export function LookPicker({ id, lang, library, siteLanguage, serverVoice }: { i
             </ul>
           </section>
         ) : (
-          <p className="rounded-2xl bg-card p-5 text-app-muted">{t.libraryEmpty}</p>
+          <p className="card card-pad text-app-muted">{t.libraryEmpty}</p>
         ))}
 
       {door === "examples" && (
@@ -156,27 +157,27 @@ export function LookPicker({ id, lang, library, siteLanguage, serverVoice }: { i
       )}
 
       {error && (
-        <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 font-medium text-red-800">
+        <p role="alert" className="rounded-lg border border-[#f8c9d0] bg-[#fff1f3] px-4 py-3 text-sm font-medium text-[#a3132c]">
           {error}
         </p>
       )}
 
-      <section className="rounded-3xl border-2 border-brand/30 bg-card p-6" data-agent="look.summary">
+      <section className="card card-pad" data-agent="look.summary">
         <h2 className="text-2xl font-semibold">{t.summaryTitle}</h2>
         <p className="mt-1 text-app-muted">{chips.length ? t.summaryHint : t.summaryEmpty}</p>
         {chips.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2">
             {chips.map((c) => (
-              <li key={c.key} className="flex items-center gap-2 rounded-full border-2 border-line bg-app-bg py-1.5 pl-4 pr-1.5">
+              <li key={c.key} className="chip !pr-1.5">
                 {c.colours && (
                   <span className="flex -space-x-1">
                     {c.colours.map((col) => (
-                      <span key={col} className="h-5 w-5 rounded-full border-2 border-white" style={{ background: col }} />
+                      <span key={col} className="h-5 w-5 rounded-full border border-white" style={{ background: col }} />
                     ))}
                   </span>
                 )}
                 <span className="font-medium">{c.label}</span>
-                <button type="button" onClick={() => setRemoved((cur) => [...cur, c.key])} aria-label={`Remove ${c.label}`} className="grid h-7 w-7 place-items-center rounded-full text-app-muted hover:bg-red-50 hover:text-red-700">
+                <button type="button" onClick={() => setRemoved((cur) => [...cur, c.key])} aria-label={`Remove ${c.label}`} className="grid h-7 w-7 place-items-center rounded-full text-app-muted hover:bg-[#fff1f3] hover:text-[#c81e3a]">
                   ×
                 </button>
               </li>
@@ -187,7 +188,7 @@ export function LookPicker({ id, lang, library, siteLanguage, serverVoice }: { i
           <legend className="font-semibold">{t.siteLanguage}</legend>
           <div className="mt-2 flex gap-2">
             {(["en", "hi"] as const).map((l) => (
-              <label key={l} className={`cursor-pointer rounded-full border-2 px-5 py-2 font-medium ${siteLang === l ? "border-brand bg-brand text-white" : "border-line"}`}>
+              <label key={l} className={`chip ${siteLang === l ? "is-on" : ""}`}>
                 <input type="radio" name="siteLanguage" value={l} checked={siteLang === l} onChange={() => setSiteLang(l)} className="sr-only" />
                 {l === "en" ? "English" : "हिंदी"}
               </label>
@@ -196,8 +197,8 @@ export function LookPicker({ id, lang, library, siteLanguage, serverVoice }: { i
         </fieldset>
       </section>
 
-      <div className="sticky bottom-0 -mx-5 border-t border-line bg-app-bg/95 px-5 py-4 backdrop-blur">
-        <button type="button" onClick={make} disabled={saving || busy} className="w-full rounded-full bg-brand px-6 py-4 text-lg font-semibold text-white disabled:opacity-60" data-agent="look.make">
+      <div className="sticky bottom-0 -mx-5 border-t border-line bg-app-bg/90 px-5 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <button type="button" onClick={make} disabled={saving || busy} className="btn btn-primary btn-lg btn-block" data-agent="look.make">
           {saving ? t.making : chips.length ? `✨ ${t.make}` : `✨ ${t.surprise}`}
         </button>
       </div>
@@ -208,7 +209,7 @@ export function LookPicker({ id, lang, library, siteLanguage, serverVoice }: { i
 function Busy({ text }: { text: string }) {
   return (
     <p className="flex items-center gap-3 text-app-muted" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden />
+      <span className="h-5 w-5 animate-spin rounded-full border border-brand border-t-transparent" aria-hidden />
       {text}
     </p>
   );
@@ -220,7 +221,7 @@ function ExamplesPanel({ lang, busy, examples, onLink, onShot, onRemove }: { lan
   const input = useRef<HTMLInputElement>(null);
   usePastedImages((files) => onShot(files[0]), !busy);
   return (
-    <div className="space-y-4 rounded-2xl bg-card p-5">
+    <div className="card card-pad space-y-4">
       {busy ? (
         <Busy text={t.analysing} />
       ) : (
@@ -232,8 +233,8 @@ function ExamplesPanel({ lang, busy, examples, onLink, onShot, onRemove }: { lan
               if (url.trim() && (await onLink(url.trim()))) setUrl("");
             }}
           >
-            <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={t.linkPlaceholder} aria-label={t.linkPlaceholder} className="min-w-0 flex-1 rounded-full border-2 border-line px-5 py-3 text-lg outline-none focus:border-brand" data-agent="look.link.input" />
-            <button type="submit" disabled={!url.trim()} className="rounded-full bg-brand px-6 font-semibold text-white disabled:opacity-50" data-agent="look.link.add">
+            <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={t.linkPlaceholder} aria-label={t.linkPlaceholder} className="input min-w-0 flex-1" data-agent="look.link.input" />
+            <button type="submit" disabled={!url.trim()} className="btn btn-primary !h-11" data-agent="look.link.add">
               {t.add}
             </button>
           </form>
@@ -248,7 +249,7 @@ function ExamplesPanel({ lang, busy, examples, onLink, onShot, onRemove }: { lan
               if (f) onShot(f);
             }}
           />
-          <button type="button" onClick={() => input.current?.click()} className="w-full rounded-2xl border-2 border-dashed border-brand/50 px-5 py-5 font-semibold text-brand hover:bg-brand/5" data-agent="look.shot">
+          <button type="button" onClick={() => input.current?.click()} className="w-full rounded-lg border border-dashed border-line-strong bg-[#fafafb] px-5 py-5 font-medium text-brand transition hover:border-brand hover:bg-brand-soft" data-agent="look.shot">
             📷 {t.uploadShot}
             <span className="mt-1 block text-sm font-normal text-app-muted">{strings(lang).menu.pasteHint}</span>
           </button>
@@ -257,15 +258,15 @@ function ExamplesPanel({ lang, busy, examples, onLink, onShot, onRemove }: { lan
       {examples.length > 0 && (
         <ul className="space-y-2">
           {examples.map((ex, i) => (
-            <li key={i} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
+            <li key={i} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2">
               <span className="flex -space-x-1">
                 {ex.traits.palette.slice(0, 4).map((c) => (
-                  <span key={c} className="h-5 w-5 rounded-full border-2 border-white" style={{ background: c }} />
+                  <span key={c} className="h-5 w-5 rounded-full border border-white" style={{ background: c }} />
                 ))}
               </span>
               <span className="min-w-0 flex-1 truncate font-medium">{ex.label}</span>
-              <span className="text-sm text-green-700">✓ {t.exampleAdded}</span>
-              <button type="button" onClick={() => onRemove(i)} aria-label="Remove" className="grid h-8 w-8 place-items-center rounded-full text-app-muted hover:bg-red-50">
+              <span className="text-sm text-accent-green">✓ {t.exampleAdded}</span>
+              <button type="button" onClick={() => onRemove(i)} aria-label="Remove" className="btn btn-ghost btn-icon btn-sm">
                 ×
               </button>
             </li>
@@ -282,12 +283,12 @@ function DescribePanel({ lang, busy, serverVoice, value, onChange, onUse }: { la
   const voice = useVoice(lang, serverVoice);
   const listening = voice.status === "listening";
   return (
-    <div className="space-y-3 rounded-2xl bg-card p-5">
+    <div className="card card-pad space-y-3">
       {busy ? (
         <Busy text={t.analysing} />
       ) : (
         <>
-          <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} placeholder={t.describePlaceholder} aria-label={t.describe} className="w-full rounded-2xl border-2 border-line px-4 py-3 text-lg outline-none focus:border-brand" data-agent="look.describe.input" />
+          <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} placeholder={t.describePlaceholder} aria-label={t.describe} className="input" data-agent="look.describe.input" />
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -297,11 +298,11 @@ function DescribePanel({ lang, busy, serverVoice, value, onChange, onUse }: { la
                 if ("text" in r) onChange(value.trim() ? `${value.trim()} ${r.text}` : r.text);
               }}
               disabled={voice.status === "transcribing"}
-              className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold text-white ${listening ? "bg-red-600" : "bg-app-ink"}`}
+              className={`btn ${listening ? "bg-[#e5484d] text-white" : "btn-secondary"}`}
             >
               🎤 {listening ? tv.listening : voice.status === "transcribing" ? tv.transcribing : tv.tapToSpeak}
             </button>
-            <button type="button" onClick={onUse} disabled={!value.trim()} className="ml-auto rounded-full bg-brand px-6 py-3 font-semibold text-white disabled:opacity-50" data-agent="look.describe.use">
+            <button type="button" onClick={onUse} disabled={!value.trim()} className="btn btn-primary ml-auto" data-agent="look.describe.use">
               {t.useThis}
             </button>
           </div>

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertCanEdit } from "@/lib/auth/owner";
 import { redirect } from "next/navigation";
 import { Business } from "@/lib/db/models";
 import { getOnboarding } from "@/lib/data/onboarding";
@@ -15,6 +16,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * A lock stops a refresh from running it twice; the second caller waits for the first.
  */
 export async function runReview(id: string): Promise<{ ok: boolean }> {
+  await assertCanEdit(id);
   const biz = await getOnboarding(id);
   if (!biz?.draft) return { ok: false };
   if (biz.review) return { ok: true };
@@ -47,6 +49,7 @@ export async function runReview(id: string): Promise<{ ok: boolean }> {
 
 /** Put the checked draft live under a readable address, then show the owner their link. */
 export async function publishSite(id: string): Promise<{ error: string } | void> {
+  await assertCanEdit(id);
   const biz = await getOnboarding(id);
   if (!biz?.draft) return { error: "Nothing to publish yet" };
   if (!biz.review) return { error: "The final check hasn't finished yet" };

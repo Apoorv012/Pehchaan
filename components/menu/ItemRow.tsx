@@ -36,7 +36,7 @@ export function ItemRow({
   const arrow = "grid h-9 w-9 place-items-center rounded-lg text-lg text-app-muted hover:bg-line/50 hover:text-app-ink disabled:opacity-25 disabled:hover:bg-transparent";
 
   return (
-    <li className="rounded-2xl border-2 border-line bg-card p-3">
+    <li className="card p-3">
       <div className="flex gap-2">
         <button
           type="button"
@@ -44,13 +44,13 @@ export function ItemRow({
           aria-pressed={!!item.featured}
           aria-label={t.bestseller}
           title={t.bestseller}
-          className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-2xl ${item.featured ? "bg-amber-100 text-amber-500" : "text-line hover:text-amber-400"}`}
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-xl transition ${item.featured ? "bg-[#fff4dc] text-accent-amber" : "text-line-strong hover:bg-[#fff8e8] hover:text-accent-amber"}`}
         >
           ★
         </button>
-        <input value={item.name} onChange={(e) => onChange({ name: e.target.value })} aria-label={t.name} placeholder={t.name} data-agent={a("name")} className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-lg font-medium outline-none focus:border-brand" />
-        <input value={item.price ?? ""} onChange={(e) => onChange({ price: e.target.value })} aria-label={t.price} placeholder={t.pricePlaceholder} data-agent={a("price")} className="w-28 rounded-xl border border-line px-3 py-2 text-lg outline-none focus:border-brand sm:w-36" />
-        <button type="button" onClick={onRemove} aria-label={`${t.remove} ${item.name}`} title={t.remove} data-agent={a("remove")} className="grid h-12 w-10 shrink-0 place-items-center rounded-xl text-xl text-app-muted hover:bg-red-50 hover:text-red-700">
+        <input value={item.name} onChange={(e) => onChange({ name: e.target.value })} aria-label={t.name} placeholder={t.name} data-agent={a("name")} className="input min-w-0 flex-1 font-medium" />
+        <input value={item.price ?? ""} onChange={(e) => onChange({ price: e.target.value })} aria-label={t.price} placeholder={t.pricePlaceholder} data-agent={a("price")} className="input !w-28 sm:!w-36" />
+        <button type="button" onClick={onRemove} aria-label={`${t.remove} ${item.name}`} title={t.remove} data-agent={a("remove")} className="btn btn-ghost btn-icon !h-11 shrink-0 text-lg hover:!bg-[#fff1f3] hover:!text-[#c81e3a]">
           ×
         </button>
       </div>
@@ -63,7 +63,7 @@ export function ItemRow({
             aria-label={t.note}
             placeholder={t.note}
             data-agent={a("note")}
-            className="w-full rounded-xl border border-transparent px-3 py-2.5 text-app-muted outline-none hover:border-line focus:border-brand"
+            className="w-full rounded-lg border border-transparent px-3 py-2 text-[0.9375rem] text-app-muted outline-none transition hover:border-line focus:border-brand"
           />
           {item.aiNote && item.note && <p className="px-3 text-xs text-app-muted">{t.aiNote}</p>}
         </div>

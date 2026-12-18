@@ -28,6 +28,7 @@ const businessSchema = new Schema(
     slug: { type: String, required: true, unique: true, index: true },
     status: { type: String, enum: ONBOARDING_STEPS, default: "basics" },
     isDemo: { type: Boolean, default: false },
+    owner: { type: Schema.Types.ObjectId, ref: "Account", index: true }, // the account that made it (none for the demo)
     profile: { type: Mixed, required: true },
     versions: { type: [Mixed], default: [] }, // the 3 generated SiteDocs
     styleBrief: { type: Mixed }, // what the owner likes, from liked screenshots, links, uploads, descriptions
@@ -50,6 +51,7 @@ export interface BusinessDoc {
   slug: string;
   status: OnboardingStep;
   isDemo: boolean;
+  owner?: Types.ObjectId;
   profile: BusinessProfile;
   versions: SiteDoc[];
   styleBrief?: unknown; // typed as StyleBrief in lib/style/brief.ts
@@ -148,6 +150,23 @@ export interface SaleDoc { _id: Id; businessId: Id; date: Date; item: string; qt
 export interface AgentCardDoc { _id: Id; businessId: Id; title: string; why?: string; action: { name: string; params: Record<string, unknown> }; status: "open" | "done" | "dismissed"; createdAt: Date }
 export interface CopilotLogDoc { _id: Id; businessId?: Id; utterance: string; action?: string; params?: unknown; outcome: "planned" | "done" | "cancelled" | "unsupported" | "failed"; createdAt: Date }
 
+/** A shop owner. They log in with their mobile number and a code (fixed in this demo, see lib/auth/token.ts). */
+const accountSchema = new Schema(
+  {
+    phone: { type: String, required: true, unique: true }, // "+91 98290 12345"
+    name: String,
+    lastLoginAt: Date,
+  },
+  { timestamps: true },
+);
+export interface AccountDoc {
+  _id: Types.ObjectId;
+  phone: string;
+  name?: string;
+  lastLoginAt?: Date;
+  createdAt: Date;
+}
+
 /** An owner's photo, already resized in their browser. Kept in Mongo so the app needs no file store. */
 const photoSchema = new Schema(
   {
@@ -182,3 +201,4 @@ export const Sale = model<SaleDoc>("Sale", saleSchema);
 export const AgentCard = model<AgentCardDoc>("AgentCard", agentCardSchema);
 export const CopilotLog = model<CopilotLogDoc>("CopilotLog", copilotLogSchema);
 export const Photo = model<PhotoDoc>("Photo", photoSchema);
+export const Account = model<AccountDoc>("Account", accountSchema);
