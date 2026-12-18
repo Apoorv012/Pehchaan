@@ -27,18 +27,28 @@ Voice works best in Chrome. With a Sarvam key on the server, speech goes through
 | 5. Three designs | Three different whole websites, side by side. Start from one, then "Change this" on any section to swap in a version from another design. | Choosing is easier than describing. The three designs differ on purpose, along the axes the owner's likes disagreed on. |
 | 6. Review | Code checks and fixes, then an AI pass that evens out tone across the mixed sections. The owner sees a plain list of what was checked. | Contrast, the number of fonts, copy length and empty sections are checked by code, which is reliable. The AI pass may only rewrite copy and theme tokens, never structure. |
 | 7. Publish | A link at `/s/<shop-name>`, a QR code and a ready WhatsApp message. | That's how these owners share things. |
-| 8. Day to day | A dashboard with tabs (details, menu and prices, photos, hours, website) and a voice co-pilot. | See "The co-pilot" below. |
+| 8. Day to day | A dashboard with tabs (details, menu and prices, photos, hours, website) and a voice co-pilot. | See the co-pilot under "Decisions that shape the rest". |
 
 ## Architecture
 
-```
-Browser ──► Vercel: Next.js app (pages, server actions, /api/*)
-               │  HTTPS + shared bearer token; never called from the browser
-               ▼
-            Backend (server/, Node) on an Oracle VM, behind Caddy
-               ├──► MongoDB Atlas
-               ├──► Gemini (questions, extraction, designs, review, co-pilot)
-               └──► Sarvam (Hindi and English speech to text, text to speech)
+```mermaid
+flowchart TD
+    browser["Owner's or customer's browser"]
+    vercel["Vercel: Next.js app<br/>pages, server actions, /api/*"]
+    subgraph vm["Oracle VM"]
+        caddy["Caddy (HTTPS)"]
+        backend["Backend: server/ (Node)<br/>database, AI calls, ownership checks"]
+    end
+    mongo[("MongoDB Atlas")]
+    gemini["Gemini<br/>questions, extraction, designs, review, co-pilot"]
+    sarvam["Sarvam<br/>Hindi and English speech to text, text to speech"]
+
+    browser --> vercel
+    vercel -- "HTTPS + shared bearer token<br/>(the browser never calls the backend)" --> caddy
+    caddy --> backend
+    backend --> mongo
+    backend --> gemini
+    backend --> sarvam
 ```
 
 The Next.js app on Vercel renders pages and checks the login cookie. Everything else (database, AI calls, ownership checks) happens in the backend, which only the Vercel app may call. The database URI and the AI keys stay on the VM and are never on Vercel, and Atlas only accepts connections from the VM's IP. Every push to `main` that touches the backend runs the typecheck and tests, builds an image and deploys it, and rolls back if the health check fails. [deploy/README.md](deploy/README.md) has the full setup.
