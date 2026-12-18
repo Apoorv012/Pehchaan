@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { SiteRenderer } from "@/components/SiteRenderer";
+import { Scaled } from "@/components/onboarding/choose/Scaled";
 import { AppHeader } from "@/components/ui/AppHeader";
-import { strings } from "@/lib/i18n";
+import { getBusinessBySlug } from "@/lib/data/business";
+import { strings, type Strings } from "@/lib/i18n";
 import { uiLang } from "@/lib/i18n/server";
 
-const STEPS = [
-  { icon: "🎙️", tone: "bg-brand-soft" },
-  { icon: "🎨", tone: "bg-[#ffe8f1]" },
-  { icon: "📲", tone: "bg-[#e3f6ea]" },
-];
+/** The seeded demo shop (lib/db/seed.ts on the backend). */
+const DEMO_SLUG = "meera-sweets";
 
+/** The three ways into the demo shop, in the order of the strings in home.demos. */
 const DEMOS = [
-  { href: "/s/meera-sweets", icon: "🌐", tone: "bg-[#e5f4fb]" },
-  { href: "/dashboard/demo", icon: "📊", tone: "bg-brand-soft" },
-  { href: "/preview/meera-sweets/0", icon: "✨", tone: "bg-[#fff2d9]" },
+  { href: `/s/${DEMO_SLUG}`, agent: "home.demoSite" },
+  { href: "/dashboard/demo", agent: "home.demoDashboard" },
+  { href: `/preview/${DEMO_SLUG}/0`, agent: "home.demoDesigns" },
 ];
 
 export default function Home() {
@@ -32,105 +33,69 @@ async function HomeBody() {
   return (
     <div className="flex flex-1 flex-col" lang={lang}>
       <AppHeader lang={lang}>
-        <Link href="/sites" className="btn btn-ghost btn-sm hidden sm:inline-flex" data-agent="home.mySites">
+        <Link href="/sites" className="btn btn-ghost btn-sm" data-agent="home.mySites">
           {t.app.mySites}
         </Link>
-        <Link href="/start" className="btn btn-primary btn-sm">
+        <Link href="/start" className="btn btn-primary btn-sm hidden sm:inline-flex">
           {t.app.startFree}
         </Link>
       </AppHeader>
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="page page-wide grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <span className="badge badge-brand">{h.badge}</span>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
-              {h.title1}
-              <br />
-              <span className="gradient-text">{h.title2}</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-app-muted">{h.lead}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+        <section className="page page-wide grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start lg:gap-16">
+          <div className="lg:pt-6">
+            <p className="text-sm font-medium text-app-muted">{h.eyebrow}</p>
+            <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{h.title}</h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-app-muted">{h.lead}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/start" className="btn btn-primary btn-lg">
                 {h.start}
                 <span aria-hidden>→</span>
               </Link>
-              <Link href="/s/meera-sweets" className="btn btn-secondary btn-lg">
-                {h.seeSite}
+              <Link href="/sites" className="btn btn-secondary btn-lg">
+                {t.app.mySites}
               </Link>
             </div>
-            <p className="mt-6 text-sm text-app-muted">{h.facts}</p>
+            <p className="mt-4 text-sm text-app-muted">{h.facts}</p>
+
+            <div className="mt-10">
+              <h2 className="text-sm font-semibold">{h.demoTitle}</h2>
+              <ul className="card mt-3 divide-y divide-[var(--app-line)] overflow-hidden">
+                {DEMOS.map((d, i) => (
+                  <li key={d.href}>
+                    <Link href={d.href} data-agent={d.agent} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-[#f7f7f9]">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-md border border-line text-xs font-semibold text-app-muted">{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium">{h.demos[i].title}</span>
+                        <span className="block text-sm text-app-muted">{h.demos[i].text}</span>
+                      </span>
+                      <span aria-hidden className="text-app-subtle transition group-hover:translate-x-0.5 group-hover:text-app-ink">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          {/* What talking to Pehchaan looks like */}
-          <div className="card overflow-hidden shadow-[var(--shadow-md)]">
-            <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-              <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-              <span className="size-2.5 rounded-full bg-[#febc2e]" />
-              <span className="size-2.5 rounded-full bg-[#28c840]" />
-              <span className="ml-2 text-sm font-medium text-app-muted">{h.chatTitle}</span>
-              <span className="badge badge-green ml-auto">● {h.listening}</span>
-            </div>
-            <div className="space-y-3 p-5">
-              {h.chat.map((line, i) =>
-                i % 2 === 0 ? (
-                  <p key={i} className="w-fit max-w-[85%] rounded-xl rounded-bl-sm bg-[#f3f3f6] px-4 py-2.5">{line}</p>
-                ) : (
-                  <p key={i} className="ml-auto w-fit max-w-[85%] rounded-xl rounded-br-sm bg-brand px-4 py-2.5 text-white">{line}</p>
-                ),
-              )}
-            </div>
-            <div className="grid grid-cols-3 border-t border-line text-center">
-              {[
-                [h.stats.visits, "312", "text-brand"],
-                [h.stats.whatsapp, "41", "text-accent-green"],
-                [h.stats.calls, "18", "text-accent-pink"],
-              ].map(([label, n, tone]) => (
-                <div key={label} className="border-line px-3 py-4 [&:not(:last-child)]:border-r">
-                  <p className={`text-2xl font-semibold tracking-tight ${tone}`}>{n}</p>
-                  <p className="mt-0.5 text-xs text-app-muted">{label} {h.stats.week}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <Suspense fallback={<div className="card h-[460px] lg:h-[585px]" />}>
+            <DemoPreview h={h} />
+          </Suspense>
         </section>
 
-        {/* How it works */}
-        <section className="border-y border-line bg-card">
-          <div className="page page-wide py-16 sm:py-20">
-            <p className="eyebrow">{h.howEyebrow}</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight">{h.howTitle}</h2>
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
-              {STEPS.map((s, i) => (
-                <div key={s.icon} className="card card-pad">
-                  <div className="flex items-center justify-between">
-                    <span className={`icon-tile ${s.tone}`}>{s.icon}</span>
-                    <span className="text-sm font-medium text-app-subtle">0{i + 1}</span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-semibold">{h.steps[i].title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-app-muted">{h.steps[i].text}</p>
-                </div>
+        <section className="border-t border-line bg-card">
+          <div className="page page-wide py-14 sm:py-20">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{h.howTitle}</h2>
+            <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {h.steps.map((s, i) => (
+                <li key={s.title} className="border-t border-line-strong pt-5">
+                  <p className="text-sm font-semibold tabular-nums text-brand">{String(i + 1).padStart(2, "0")}</p>
+                  <h3 className="mt-2 font-semibold">{s.title}</h3>
+                  <p className="mt-1.5 leading-relaxed text-app-muted">{s.text}</p>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Demos */}
-        <section className="page page-wide py-16 sm:py-20">
-          <p className="eyebrow">{h.demoEyebrow}</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight">{h.demoTitle}</h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {DEMOS.map((d, i) => (
-              <Link key={d.href} href={d.href} className="card card-pad card-link group flex flex-col">
-                <span className={`icon-tile ${d.tone}`}>{d.icon}</span>
-                <h3 className="mt-5 font-semibold">{h.demos[i].title}</h3>
-                <p className="mt-1 text-app-muted">{h.demos[i].text}</p>
-                <span className="mt-4 text-sm font-medium text-brand">
-                  {h.open} <span className="inline-block transition group-hover:translate-x-0.5">→</span>
-                </span>
-              </Link>
-            ))}
+            </ol>
           </div>
         </section>
       </main>
@@ -144,5 +109,27 @@ async function HomeBody() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** The demo shop's real website, live and scaled down: the product's actual output, not a mock-up. */
+async function DemoPreview({ h }: { h: Strings["home"] }) {
+  const biz = await getBusinessBySlug(DEMO_SLUG).catch(() => null);
+  if (!biz?.site) return null;
+  return (
+    <figure className="card overflow-hidden shadow-[var(--shadow-md)]">
+      <figcaption className="flex items-center gap-3 border-b border-line px-4 py-2.5 text-sm">
+        <span className="min-w-0 flex-1 truncate text-app-muted">{h.previewCaption}</span>
+        <Link href={`/s/${DEMO_SLUG}`} className="btn btn-ghost btn-sm shrink-0">
+          {h.openSite} <span aria-hidden>↗</span>
+        </Link>
+      </figcaption>
+      {/* A picture of the site: its own links and buttons don't work here (Scaled blocks them). */}
+      <div className="h-[420px] overflow-hidden sm:h-[460px] lg:h-[540px]">
+        <Scaled>
+          <SiteRenderer doc={biz.site} profile={biz.profile} />
+        </Scaled>
+      </div>
+    </figure>
   );
 }

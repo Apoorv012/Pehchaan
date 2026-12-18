@@ -76,6 +76,7 @@ export const seedTraditional: SiteDoc = {
         ],
       },
     },
+    { id: "gallery", type: "gallery", layout: "A", content: { heading: "From our counter" } },
     {
       id: "testimonials",
       type: "testimonials",

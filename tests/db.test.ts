@@ -9,8 +9,8 @@ delete process.env.MONGODB_URI;
 process.env.MONGODB_DB = "pehchaan-test";
 
 const { db, disconnectDb } = await import("@/lib/db/mongo");
-const { DEMO_SLUG, ensureSeed, resetDemo } = await import("@/lib/db/seed");
-const { AgentCard, Business, Enquiry, Invoice, Sale } = await import("@/lib/db/models");
+const { DEMO_SLUG, ensureSeed, freshenDemo, resetDemo } = await import("@/lib/db/seed");
+const { AgentCard, Business, Enquiry, Invoice, Photo, Sale } = await import("@/lib/db/models");
 const { BusinessProfileSchema } = await import("@/lib/profile/schema");
 const { SiteDocSchema } = await import("@/lib/site/schema");
 const { seedEnquiries, seedInvoices, seedSales } = await import("@/seed/ops");
@@ -68,6 +68,33 @@ describe("seeding", () => {
     expect(await AgentCard.countDocuments()).toBe(0);
     expect(await Enquiry.countDocuments()).toBe(seedEnquiries.length);
     expect(await Sale.countDocuments({ businessId: before!._id })).toBe(0);
+    expect(await Photo.countDocuments({ business: before!._id })).toBe(0);
+  });
+
+  it("the demo comes with its photos: 4 of the shop and one per item, all stored", async () => {
+    const biz = await Business.findOne({ slug: DEMO_SLUG }).lean();
+    const urls = [...biz!.profile.photos, ...biz!.profile.offerings.map((o) => o.photo)];
+    expect(biz!.profile.photos).toHaveLength(4);
+    expect(urls.every((u) => /^\/api\/photo\/[a-f0-9]{24}$/.test(u ?? ""))).toBe(true);
+    expect(await Photo.countDocuments({ business: biz!._id })).toBe(urls.length);
+  });
+
+  it("freshenDemo keeps recent edits and an untouched demo, and resets edits left idle", async () => {
+    await resetDemo();
+    const fresh = await Business.findOne({ slug: DEMO_SLUG }).lean();
+    await freshenDemo(); // never edited: left alone
+    expect(String((await Business.findOne({ slug: DEMO_SLUG }).lean())!._id)).toBe(String(fresh!._id));
+
+    // Edited just now: a walkthrough in progress keeps its changes.
+    await Business.collection.updateOne({ _id: fresh!._id }, { $set: { "profile.name": "ABC Restaurant", updatedAt: new Date(Date.now() + 10_000) } });
+    await freshenDemo();
+    expect((await Business.findOne({ slug: DEMO_SLUG }).lean())!.profile.name).toBe("ABC Restaurant");
+
+    // Edited, then left alone for an hour: the next visitor gets the seeded shop.
+    const hourAgo = new Date(Date.now() - 60 * 60_000);
+    await Business.collection.updateOne({ _id: fresh!._id }, { $set: { createdAt: new Date(+hourAgo - 60_000), updatedAt: hourAgo } });
+    await freshenDemo();
+    expect((await Business.findOne({ slug: DEMO_SLUG }).lean())!.profile.name).toBe("Meera Sweets");
   });
 });
 

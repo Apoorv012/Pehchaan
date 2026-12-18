@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { apply, describe as describeAction, describeAll, priceLike, script, timeWords, daysText, type Action } from "@/lib/copilot/actions";
 import { seedProfile } from "@/seed/profile";
-import { seedFestive, seedTraditional } from "@/seed/sitedocs";
+import { seedFestive, seedModern, seedTraditional } from "@/seed/sitedocs";
 
 vi.mock("server-only", () => ({}));
 const { feasible, ruleParse, toAction } = await import("@/lib/copilot/interpret");
@@ -119,7 +119,7 @@ describe("only changes the site can take", () => {
     const hideGallery: Action = { type: "toggle_section", section: "gallery", show: false };
     const showReviews: Action = { type: "toggle_section", section: "testimonials", show: true };
     const price: Action = { type: "set_price", item: "o1", price: "₹1,200/kg" };
-    expect(feasible([hideGallery, price], seedTraditional)).toEqual([price]); // no gallery there
+    expect(feasible([hideGallery, price], seedModern)).toEqual([price]); // no gallery there
     expect(feasible([showReviews], seedTraditional)).toEqual([]); // already shown
     expect(feasible([hideGallery], seedFestive)).toEqual([hideGallery]);
   });

@@ -3,7 +3,7 @@ import { isValidObjectId } from "mongoose";
 import { loginCode } from "@/lib/auth/token";
 import { db } from "@/lib/db/mongo";
 import { Account, Business, Enquiry, Invoice, type BusinessDoc } from "@/lib/db/models";
-import { DEMO_SLUG } from "@/lib/db/seed";
+import { DEMO_SLUG, freshenDemo } from "@/lib/db/seed";
 import { voiceEnabled } from "@/lib/voice/sarvam";
 import type { Ctx } from "../ctx";
 
@@ -25,6 +25,7 @@ export async function getBusiness(_ctx: Ctx, id: string): Promise<BusinessDoc | 
 
 export async function getBusinessBySlug(_ctx: Ctx, slug: string): Promise<BusinessDoc | null> {
   await db();
+  if (slug === DEMO_SLUG) await freshenDemo();
   const b = await Business.findOne({ slug: String(slug) }).lean<BusinessDoc>();
   return b ? plain(b) : null;
 }
@@ -33,6 +34,7 @@ export async function getBusinessBySlug(_ctx: Ctx, slug: string): Promise<Busine
 async function resolveBusinessId(param: string): Promise<string | null> {
   await db();
   if (param === "demo") {
+    await freshenDemo();
     const demo = await Business.findOne({ slug: DEMO_SLUG }, { _id: 1 }).lean<{ _id: unknown }>();
     return demo ? String(demo._id) : null;
   }

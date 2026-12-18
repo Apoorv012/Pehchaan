@@ -24,6 +24,8 @@ ENV NODE_ENV=production \
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=build /app/dist/server.mjs ./server.mjs
+# The demo shop's photos, read when the demo is seeded or reset.
+COPY --from=build /app/seed/photos ./seed/photos
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
