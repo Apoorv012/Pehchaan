@@ -251,6 +251,31 @@ h2 {
     opacity: 0.5;
   }
 
+  /* Small two-or-three-way switch (the language switch in the header). aria-pressed marks the chosen one. */
+  .seg {
+    display: inline-flex;
+    height: 2rem;
+    padding: 0.1875rem;
+    border: 1px solid var(--app-line);
+    border-radius: 0.5rem;
+    background: var(--app-card);
+  }
+  .seg > button {
+    padding: 0 0.5rem;
+    border-radius: 0.3125rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--app-muted);
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .seg > button:hover {
+    color: var(--app-ink);
+  }
+  .seg > button[aria-pressed="true"] {
+    background: var(--app-brand-soft);
+    color: var(--app-brand);
+  }
+
   .badge {
     display: inline-flex;
     align-items: center;

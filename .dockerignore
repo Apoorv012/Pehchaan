@@ -1,0 +1,17 @@
+# Only what deploy/backend.Dockerfile copies matters; keep the build context small.
+node_modules
+.next
+.git
+.vercel
+.claude
+dist
+public
+tests
+test-results
+playwright-report
+coverage
+*.pdf
+*.docx
+*.log
+.env*
+!.env.example

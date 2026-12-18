@@ -7,6 +7,7 @@ import { resetDemoShop, type SaveResult } from "@/app/dashboard/actions";
 import { TABS, type Tab } from "@/lib/copilot/actions";
 import type { DashboardStats } from "@/lib/data/dashboard";
 import { strings, type Lang } from "@/lib/i18n";
+import { LangSwitch } from "@/components/ui/LangSwitch";
 import type { BusinessProfile } from "@/lib/profile/schema";
 import type { SiteDoc } from "@/lib/site/schema";
 import { Copilot } from "./Copilot";
@@ -73,8 +74,11 @@ export function Dashboard({
           </Link>
           <span aria-hidden className="text-lg text-line-strong">/</span>
           <p className="min-w-0 truncate font-semibold" data-agent="dash.shopName">{profile.name}</p>
-          {isDemo && <span className="badge badge-brand shrink-0">Demo</span>}
-          <a href={siteUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm ml-auto shrink-0" data-agent="dash.viewSite">
+          {isDemo && <span className="badge badge-brand hidden shrink-0 sm:inline-flex">{t.demo}</span>}
+          <span className="ml-auto shrink-0">
+            <LangSwitch lang={lang} />
+          </span>
+          <a href={siteUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm shrink-0" data-agent="dash.viewSite">
             <span className="hidden sm:inline">{t.viewSite} </span><span className="sm:hidden">{t.tabs.website} </span>↗
           </a>
         </div>
@@ -138,7 +142,7 @@ export function Dashboard({
             </section>
             {isDemo && (
               <p className="text-sm text-app-muted">
-                This is a demo shop. Change anything you like, then{" "}
+                {t.demoNote}{" "}
                 <button
                   type="button"
                   onClick={async () => {
@@ -148,7 +152,7 @@ export function Dashboard({
                   className="font-medium text-app-ink underline underline-offset-4 hover:text-brand"
                   data-agent="dash.resetDemo"
                 >
-                  reset it
+                  {t.demoReset}
                 </button>
                 .
               </p>

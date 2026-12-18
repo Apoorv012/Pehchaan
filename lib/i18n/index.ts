@@ -10,9 +10,9 @@ export type Strings = typeof en;
 
 const DICTS: Record<Lang, Strings> = { en, hi };
 
-export const LANGUAGES: { code: Lang; label: string; native: string }[] = [
-  { code: "en", label: "English", native: "English" },
-  { code: "hi", label: "Hindi", native: "हिंदी" },
+export const LANGUAGES: { code: Lang; label: string; native: string; short: string }[] = [
+  { code: "en", label: "English", native: "English", short: "EN" },
+  { code: "hi", label: "Hindi", native: "हिंदी", short: "हिं" },
 ];
 
 export function strings(lang: Lang | undefined): Strings {

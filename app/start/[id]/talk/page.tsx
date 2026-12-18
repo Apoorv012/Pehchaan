@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { backendConfig } from "@/lib/backend/client";
 import { StepShell } from "@/components/onboarding/StepShell";
 import { TalkChat } from "@/components/onboarding/talk/TalkChat";
 import { loadStep } from "@/lib/data/onboarding";
 import { strings } from "@/lib/i18n";
-import { voiceEnabled } from "@/lib/voice/sarvam";
 import { getTalk } from "../../talk-actions";
 
 async function Talk({ params }: { params: Promise<{ id: string }> }) {
@@ -18,7 +18,7 @@ async function Talk({ params }: { params: Promise<{ id: string }> }) {
   const t = strings(lang).talk;
   return (
     <StepShell lang={lang} step="talk" title={t.title} subtitle={t.subtitle}>
-      <TalkChat id={id} lang={lang} initial={talk} serverVoice={voiceEnabled()} />
+      <TalkChat id={id} lang={lang} initial={talk} serverVoice={(await backendConfig()).voice} />
     </StepShell>
   );
 }

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The interview's server actions against an in-memory MongoDB, with Gemini mocked.
+ * The interview's backend services against an in-memory MongoDB, with Gemini mocked.
  * Proves the guardrails: the model proposes, code decides.
  */
 delete process.env.MONGODB_URI;
@@ -9,24 +9,20 @@ process.env.MONGODB_DB = "pehchaan-test-talk";
 process.env.GEMINI_API_KEY = "test-key"; // turns the AI path on; the model module itself is mocked below
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/navigation", () => ({
-  notFound: () => {
-    throw new Error("NEXT_NOT_FOUND");
-  },
-  redirect: (to: string) => {
-    throw new Error(`NEXT_REDIRECT ${to}`);
-  },
-}));
 // The logged-in account: owns every business these tests make, unless a test says otherwise.
 const OWNER = "6b0000000000000000000001";
 let me: string | null = OWNER;
-vi.mock("@/lib/auth/session", () => ({ currentAccountId: async () => me }));
 const aiTurn = vi.fn();
 vi.mock("@/lib/interview/ai", () => ({ aiInterviewTurn: (...args: unknown[]) => aiTurn(...args) }));
 
 const { db, disconnectDb } = await import("@/lib/db/mongo");
 const { Business, Interview } = await import("@/lib/db/models");
-const { answerTalk, finishTalk, getTalk, redoTalkSlot } = await import("@/app/start/talk-actions");
+const talk = await import("@/server/services/talk");
+const ctx = () => ({ accountId: me });
+const getTalk = (id: string) => talk.getTalk(ctx(), id);
+const answerTalk = (id: string, a: Parameters<typeof talk.answerTalk>[2]) => talk.answerTalk(ctx(), id, a);
+const redoTalkSlot = (id: string, slot: Parameters<typeof talk.redoTalkSlot>[2]) => talk.redoTalkSlot(ctx(), id, slot);
+const finishTalk = (id: string) => talk.finishTalk(ctx(), id);
 const { emptyProfile, defaultHours } = await import("@/lib/profile/schema");
 const { AiUnavailable } = await import("@/lib/ai/gemini");
 
@@ -138,7 +134,7 @@ describe("talk actions", () => {
   });
 
   it("Continue moves the business to the menu step", async () => {
-    await expect(finishTalk(id)).rejects.toThrow(`NEXT_REDIRECT /start/${id}/menu`);
+    expect(await finishTalk(id)).toEqual({ redirect: `/start/${id}/menu` });
     expect((await Business.findById(id).lean())!.status).toBe("menu");
   });
 

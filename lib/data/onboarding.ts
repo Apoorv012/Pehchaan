@@ -1,17 +1,13 @@
 import "server-only";
-import { isValidObjectId } from "mongoose";
 import { notFound, redirect } from "next/navigation";
 import { guardPage } from "@/lib/auth/owner";
-import { db } from "@/lib/db/mongo";
-import { Business, type BusinessDoc } from "@/lib/db/models";
+import { backend } from "@/lib/backend/client";
+import type { BusinessDoc } from "@/lib/db/models";
 import { canOpen, stepPath, type OnboardingStep } from "@/lib/onboarding/steps";
 
-/** Load an onboarding business as a plain object (safe to pass to client components). */
+/** Load an onboarding business (from the backend) as a plain object. */
 export async function getOnboarding(id: string): Promise<BusinessDoc | null> {
-  if (!isValidObjectId(id)) return null;
-  await db();
-  const b = await Business.findById(id).lean<BusinessDoc>();
-  return b ? JSON.parse(JSON.stringify(b)) : null;
+  return backend("getBusiness", id);
 }
 
 /**

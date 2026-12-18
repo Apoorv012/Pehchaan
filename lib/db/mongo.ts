@@ -11,6 +11,8 @@ const g = globalThis as unknown as { __mongoReady?: Promise<typeof mongoose>; __
 
 async function resolveUri(): Promise<string> {
   if (process.env.MONGODB_URI) return process.env.MONGODB_URI;
+  // The backend image has no MongoDB binary: in production a real database is required.
+  if (process.env.NODE_ENV === "production") throw new Error("MONGODB_URI is not set. See deploy/.env.example.");
   const { MongoMemoryServer } = await import("mongodb-memory-server");
   const server = await MongoMemoryServer.create();
   g.__mongoMemory = server;

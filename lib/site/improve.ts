@@ -132,7 +132,8 @@ function describeDoc(doc: SiteDoc): string {
   return `Theme: ${JSON.stringify(doc.theme)}\nSections, top to bottom:\n${sections}${missing.length ? `\nSections the site could add: ${missing.join(", ")}` : ""}`;
 }
 
-export function improvePrompt(doc: SiteDoc, p: BusinessProfile, wish: string, scope: Section | null): string {
+/** `replyLang`: the language the owner is using the app in (the website's own language can differ). */
+export function improvePrompt(doc: SiteDoc, p: BusinessProfile, wish: string, scope: Section | null, replyLang: "en" | "hi" = p.language): string {
   const lang = p.siteLanguage ?? p.language;
   return `You are helping a small shop owner in India improve their website. They are not technical.
 
@@ -148,7 +149,8 @@ ${describeDoc(doc)}
 Rules:
 - Do what the owner asked, and only that. Change as little else as possible.
 - In your reply, use plain words the owner uses: "top banner", "your story", "colours", "menu". Never technical words like hero, section, theme, palette, layout or CTA.${scope ? `\n- Only change section "${scope.id}". Return just that section.` : ""}
-- Write in ${LANG_NAME[lang]}. Keep sentences short and warm, like the owner talking. No clichés ("Welcome to", "look no further").
+- Write the reply in ${LANG_NAME[replyLang]}.
+- Write website text in ${LANG_NAME[lang]}. Keep sentences short and warm, like the owner talking. No clichés ("Welcome to", "look no further").
 - Use the placeholders shown above for facts (name, city, years, items, prices). Never invent prices, numbers, awards or facts the business didn't give.
 - Layouts are A, B or C (footer: A or B). To hide a section set hidden true; to show it, false.
 - To add a section the site doesn't have, give its type and full contentJson in the same shape as similar sections.

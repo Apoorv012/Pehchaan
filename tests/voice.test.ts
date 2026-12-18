@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 const { audioExt, speak, transcribe, voiceEnabled, VoiceUnavailable, STT_MODEL, TTS_MODEL } = await import("@/lib/voice/sarvam");
-const stt = await import("@/app/api/stt/route");
-const tts = await import("@/app/api/tts/route");
+const routes = await import("@/server/routes");
+const stt = { POST: (req: Request) => routes.stt(req, { accountId: null }) };
+const tts = { POST: (req: Request) => routes.tts(req, { accountId: null }) };
 
 const fetchMock = vi.fn();
 

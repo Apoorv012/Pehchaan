@@ -1,11 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { backendConfig } from "@/lib/backend/client";
 import { Dashboard } from "@/components/dashboard/Dashboard";
 import { guardPage } from "@/lib/auth/owner";
 import { getDashboard } from "@/lib/data/dashboard";
+import { uiLang } from "@/lib/i18n/server";
 import { stepPath } from "@/lib/onboarding/steps";
-import { voiceEnabled } from "@/lib/voice/sarvam";
 
 /** The owner's home after publishing: change anything by tapping, or by asking the co-pilot. */
 async function DashboardPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,13 +21,13 @@ async function DashboardPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Dashboard
       id={bizId}
-      lang={biz.profile.language}
+      lang={await uiLang(biz.profile.language)}
       profile={biz.profile}
       site={biz.site}
       stats={stats}
       siteUrl={`/s/${biz.slug}`}
       version={String(biz.updatedAt)}
-      serverVoice={voiceEnabled()}
+      serverVoice={(await backendConfig()).voice}
       isDemo={biz.isDemo}
     />
   );
