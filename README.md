@@ -108,7 +108,7 @@ All of it is made up. It is in [seed/](seed/) and is loaded the first time the b
 
 ## How I used AI
 
-I built this with Claude Code (Claude Opus) as the main pair-programmer. I wrote the brief, the plans and the decisions. Claude wrote most of the code, and I reviewed it, tested it in the browser and sent it back when it was wrong. The chat history is shared with the submission.
+I built this with Claude Code (Claude Opus) as the main pair-programmer. I wrote the brief, the plans and the decisions. Claude wrote most of the code, and I reviewed it, tested it in the browser and sent it back when it was wrong. The full chat history is in [chat-history/](chat-history/), one readable file per session.
 
 What I decided or changed, rather than accepted:
 
